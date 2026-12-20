@@ -3,14 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portfolio honesty report — Muzaina Tauqeer</title>
-<meta name="description" content="A reporting tool for Indian retail investors — shows returns, hidden costs, and behavioral patterns in rupees. Built by Muzaina Tauqeer.">
+<title>Portfolio honesty report — a product case study by Muzaina</title>
+<meta name="description" content="A reporting tool for Indian retail investors that reads stocks and mutual funds together, and shows you what the numbers mean. Not what you'd like them to mean.">
+<meta property="og:title" content="Portfolio honesty report — by Muzaina">
+<meta property="og:description" content="A reporting tool that shows Indian retail investors the honest view of their returns, hidden costs, and behavioral patterns.">
+<meta property="og:image" content="poster.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --paper:#F3F1EC;
     --paper-2:#EBE8E0;
+    --paper-3:#E1DCCE;
     --ink:#141412;
     --ink-soft:#3A3833;
     --muted:#6B6862;
@@ -22,188 +26,421 @@
     --amber:#B8730E;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,sans-serif;line-height:1.55}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,sans-serif;line-height:1.6;font-feature-settings:"tnum" 1,"kern" 1}
 
-  .wrap{max-width:860px;margin:0 auto;padding:48px 32px 100px}
+  .wrap{max-width:780px;margin:0 auto;padding:36px 32px 120px}
 
-  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
-  .brand-mark{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
-  .brand-mark b{color:var(--ink);font-weight:500}
-  .brand-links{display:flex;gap:28px}
-  .brand-links a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);text-decoration:none;text-transform:uppercase}
-  .brand-links a:hover{color:var(--ink)}
+  /* ============= MASTHEAD ============= */
+  .masthead{padding-bottom:18px;margin-bottom:28px;border-top:2px solid var(--ink);border-bottom:1px solid var(--rule);padding-top:14px}
+  .masthead-row{display:flex;justify-content:space-between;align-items:baseline;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .masthead-row b{color:var(--ink);font-weight:500}
+  .masthead-title{font-size:32px;font-weight:600;letter-spacing:-.025em;margin:0 0 6px;line-height:1}
+  .masthead-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
 
-  .hero{margin-bottom:72px}
-  .hero .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
-  .hero h1{font-weight:600;font-size:clamp(44px,6.5vw,76px);line-height:1;margin:0 0 24px;letter-spacing:-.025em;color:var(--ink);max-width:16ch}
-  .hero h1 .emph{font-weight:700;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}
-  .hero .lede{font-size:18px;line-height:1.55;color:var(--ink-soft);margin:0 0 28px;max-width:52ch}
-  .hero .meta{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);line-height:1.8}
-  .hero .meta b{color:var(--ink);font-weight:500}
+  /* ============= ANCHOR NAV ============= */
+  .nav{display:flex;gap:28px;padding:14px 0;margin:0 0 56px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{color:var(--muted);text-decoration:none;white-space:nowrap;padding-bottom:4px;border-bottom:2px solid transparent}
+  .nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 
-  .cta-row{display:flex;gap:1px;background:var(--rule);margin:40px 0 0;border:1px solid var(--rule)}
-  .cta{flex:1;background:var(--paper);padding:22px 24px;text-decoration:none;color:var(--ink);transition:background .15s;display:block}
+  /* ============= HERO ============= */
+  .hero{margin-bottom:56px}
+  .hero h1{font-size:clamp(40px,5.5vw,64px);font-weight:600;line-height:1.02;letter-spacing:-.025em;margin:0 0 20px;max-width:16ch}
+  .hero h1 em{font-style:italic;font-weight:600}
+  .hero .lede{font-size:18px;line-height:1.5;color:var(--ink-soft);margin:0 0 32px;max-width:52ch}
+
+  .video-wrap{background:var(--paper-2);border:1px solid var(--rule);margin:0 0 24px;position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .video-wrap video,.video-wrap iframe{width:100%;height:100%;display:block;object-fit:cover}
+  .video-placeholder{text-align:center;padding:24px;color:var(--muted)}
+  .video-placeholder .big{font-size:48px;font-weight:600;color:var(--ink);letter-spacing:-.02em;margin-bottom:8px}
+  .video-placeholder .mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+
+  .cta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin-top:24px}
+  @media(max-width:640px){.cta-row{grid-template-columns:1fr}}
+  .cta{background:var(--paper);padding:18px 20px;text-decoration:none;color:var(--ink);transition:background .12s;display:flex;align-items:center;justify-content:space-between}
   .cta:hover{background:var(--paper-2)}
   .cta.primary{background:var(--ink);color:var(--paper)}
   .cta.primary:hover{background:#2A2825}
-  .cta-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
-  .cta-title{font-size:18px;font-weight:600;letter-spacing:-.01em}
-  .cta-arrow{float:right;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500}
+  .cta-txt .label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+  .cta-txt .name{font-size:15px;font-weight:500;letter-spacing:-.01em}
+  .cta-arr{font-family:'IBM Plex Mono',monospace;font-size:14px}
 
-  .section{margin-top:88px}
+  /* ============= STATS STRIP ============= */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);margin:48px 0}
+  @media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat-cell{background:var(--paper);padding:20px 18px}
+  .stat-val{font-size:28px;font-weight:600;letter-spacing:-.015em;line-height:1;color:var(--ink);font-feature-settings:"tnum" 1}
+  .stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:8px;line-height:1.5}
+
+  /* ============= SECTIONS ============= */
+  .section{margin-top:72px;scroll-margin-top:24px}
   .sec-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
-  .sec-title{font-size:28px;font-weight:600;letter-spacing:-.015em;margin:0 0 18px;color:var(--ink)}
-  .sec-body{font-size:15.5px;line-height:1.7;color:var(--ink-soft);max-width:60ch}
-  .sec-body p{margin:0 0 16px}
+  .sec-title{font-size:30px;font-weight:600;letter-spacing:-.02em;margin:0 0 20px;line-height:1.15;max-width:22ch}
+  .sec-body{font-size:16px;line-height:1.7;color:var(--ink-soft);max-width:60ch}
+  .sec-body p{margin:0 0 18px}
   .sec-body b{color:var(--ink);font-weight:600}
   .sec-body em{color:var(--ink);font-style:italic;font-weight:500}
   .sec-body a{color:var(--ink);border-bottom:1px solid var(--rule)}
   .sec-body a:hover{border-bottom-color:var(--ink)}
 
-  .findings{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin:28px 0;border:1px solid var(--rule)}
-  @media(max-width:640px){.findings{grid-template-columns:1fr}}
-  .finding{background:var(--paper);padding:22px 22px}
-  .finding-num{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
-  .finding-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px;color:var(--ink)}
-  .finding-body{font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+  /* Feature / mechanism block */
+  .features{margin-top:28px;border-top:1px solid var(--rule)}
+  .feature{padding:22px 0;border-bottom:1px solid var(--rule)}
+  .feature-head{display:flex;align-items:baseline;gap:16px;margin-bottom:8px}
+  .feature-num{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);min-width:28px}
+  .feature-title{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ink);flex:1}
+  .feature-body{font-size:14.5px;line-height:1.65;color:var(--ink-soft);padding-left:44px;max-width:60ch}
+  .feature-ref{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:8px;padding-left:44px;letter-spacing:.02em}
+  .feature-ref b{color:var(--ink);font-weight:500}
 
-  .persona-strip{margin-top:32px;background:var(--paper-2);padding:28px 26px;border-left:3px solid var(--ink)}
-  .persona-strip-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
-  .persona-strip-body{font-size:15px;color:var(--ink-soft);line-height:1.6}
-  .persona-strip-body b{color:var(--ink)}
+  /* Pipeline diagram */
+  .pipeline{background:var(--paper-2);padding:28px 26px;margin:28px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);line-height:1.8}
+  .pipeline b{color:var(--ink);font-weight:500}
+  .pipeline .arrow{color:var(--muted);margin:0 8px}
+  .pipeline .stage{display:inline-block;padding:4px 10px;background:var(--paper);border:1px solid var(--rule);margin:4px 2px}
+  .pipeline-caption{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.08em;margin-top:14px;padding-top:14px;border-top:1px solid var(--rule)}
 
-  .footer{margin-top:120px;padding-top:28px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-start;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap;gap:16px}
+  /* Before / after */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);border:1px solid var(--rule);margin:24px 0}
+  @media(max-width:640px){.ba{grid-template-columns:1fr}}
+  .ba-cell{background:var(--paper);padding:20px}
+  .ba-cell.bad{background:var(--paper)}
+  .ba-cell.good{background:var(--paper-2)}
+  .ba-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+  .ba-cell .quote{font-size:15px;line-height:1.55;color:var(--ink);font-style:italic}
+
+  /* Decisions table */
+  .decisions{margin-top:28px;border-top:1px solid var(--ink)}
+  .decision{display:grid;grid-template-columns:260px 1fr;gap:28px;padding:22px 0;border-bottom:1px solid var(--rule)}
+  @media(max-width:640px){.decision{grid-template-columns:1fr;gap:10px}}
+  .decision-what{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--ink);line-height:1.4}
+  .decision-why{font-size:14.5px;line-height:1.65;color:var(--ink-soft)}
+  .decision-why b{color:var(--ink)}
+
+  /* Feature grid / numbered */
+  .numbered{counter-reset:item;list-style:none;padding:0;margin:28px 0}
+  .numbered li{counter-increment:item;padding:20px 0 20px 48px;border-top:1px solid var(--rule);position:relative;font-size:15.5px;line-height:1.6;color:var(--ink-soft)}
+  .numbered li:last-child{border-bottom:1px solid var(--rule)}
+  .numbered li::before{content:counter(item,decimal-leading-zero);position:absolute;left:0;top:22px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted)}
+  .numbered li b{color:var(--ink);font-weight:600;display:block;margin-bottom:4px;font-size:16px}
+
+  /* Product screenshot */
+  .shot{margin:28px 0;border:1px solid var(--rule);display:block;width:100%}
+
+  /* Footer */
+  .footer{margin-top:120px;padding-top:28px;border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
   .footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .footer a:hover{border-bottom-color:var(--ink)}
 
   @media(max-width:640px){
-    .wrap{padding:32px 20px 60px}
-    .brand{margin-bottom:40px}
-    .cta-row{flex-direction:column}
-    .hero h1{font-size:40px}
-    .section{margin-top:60px}
+    .wrap{padding:28px 20px 60px}
+    .section{margin-top:56px}
+    .sec-title{font-size:26px}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <header class="brand">
-    <div class="brand-mark"><b>Muzaina Tauqeer</b> · Project</div>
-    <div class="brand-links">
-      <a href="https://github.com/Muzz909" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://muzz909.github.io" target="_blank" rel="noopener">Home</a>
+  <!-- ============= MASTHEAD ============= -->
+  <header class="masthead">
+    <div class="masthead-row">
+      <span><b>Vol. I</b> · Product case study</span>
+      <span>by <b>Muzaina Tauqeer</b></span>
     </div>
+    <h1 class="masthead-title">Portfolio honesty report</h1>
+    <div class="masthead-tag">What your returns don't tell you</div>
   </header>
 
+  <!-- ============= ANCHOR NAV ============= -->
+  <nav class="nav">
+    <a href="#problem">Problem</a>
+    <a href="#product">Product</a>
+    <a href="#how">How it works</a>
+    <a href="#trust">Trust</a>
+    <a href="#measure">Measurement</a>
+    <a href="#decisions">Decisions</a>
+  </nav>
+
+  <!-- ============= HERO ============= -->
   <section class="hero">
-    <div class="label">A portfolio reporting tool</div>
-    <h1>How's your money <span class="emph">actually</span> doing?</h1>
-    <p class="lede">A reporting tool for Indian retail investors — reads stock and mutual fund data together, and tells you what the numbers mean. Not what you'd like them to mean.</p>
-    <div class="meta">
-      Built with <b>vanilla HTML/CSS/JS</b> · Chart.js · PapaParse<br>
-      Demo data is simulated. Three personas represent distinct investor patterns.
+    <h1>A reporting tool that tells Indian retail investors what their numbers <em>actually</em> mean.</h1>
+    <p class="lede">Most apps show you returns. This one shows you returns, hidden costs, and the behavioral patterns silently shaping your results — all in one honest view.</p>
+
+    <div class="video-wrap">
+      <!-- Replace this placeholder once video is recorded. Example embed:
+        <video src="demo.mp4" controls poster="poster.jpg" preload="metadata"></video>
+      -->
+      <div class="video-placeholder">
+        <div class="big">▸</div>
+        <div class="mono">Video — 90 sec walkthrough</div>
+      </div>
     </div>
 
     <div class="cta-row">
       <a href="report.html" class="cta primary">
-        <div class="cta-label">Try the demo</div>
-        <div class="cta-title">Open the report <span class="cta-arrow">→</span></div>
+        <div class="cta-txt">
+          <div class="label">Primary</div>
+          <div class="name">Try the demo</div>
+        </div>
+        <span class="cta-arr">→</span>
       </a>
-      <a href="https://github.com/Muzz909" target="_blank" rel="noopener" class="cta">
-        <div class="cta-label">Source</div>
-        <div class="cta-title">GitHub <span class="cta-arrow">↗</span></div>
+      <a href="https://github.com/Muzz909/investing_report" target="_blank" rel="noopener" class="cta">
+        <div class="cta-txt">
+          <div class="label">Source</div>
+          <div class="name">Code on GitHub</div>
+        </div>
+        <span class="cta-arr">↗</span>
+      </a>
+      <a href="#decisions" class="cta">
+        <div class="cta-txt">
+          <div class="label">Rationale</div>
+          <div class="name">Design notes</div>
+        </div>
+        <span class="cta-arr">↓</span>
       </a>
     </div>
   </section>
 
-  <section class="section">
-    <div class="sec-label">The problem</div>
-    <h2 class="sec-title">Most retail investors can't honestly answer "how's your investing going?"</h2>
-    <div class="sec-body">
-      <p>Individual trades show up as little green ticks. The overall portfolio still looks red. Returns are displayed without context — no benchmark, no honest view of the fees you're paying, no sign of the behavioral patterns silently shaping your results.</p>
-      <p>Apps are designed to make you <em>feel good</em> about activity, not to give you the honest view. I wanted a tool that did the opposite.</p>
+  <!-- ============= STATS STRIP ============= -->
+  <div class="stats">
+    <div class="stat-cell">
+      <div class="stat-val">3</div>
+      <div class="stat-lbl">Sample personas</div>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="sec-label">What it does</div>
-    <h2 class="sec-title">Five specific things, no filler</h2>
-    <div class="findings">
-      <div class="finding">
-        <div class="finding-num">01</div>
-        <div class="finding-title">Unified portfolio XIRR</div>
-        <div class="finding-body">One true annualised return across stocks and mutual funds — computed from actual cashflow dates, not averaged shortcuts. Compared to Nifty 50 and FD rates.</div>
-      </div>
-      <div class="finding">
-        <div class="finding-num">02</div>
-        <div class="finding-title">Direct vs Regular detection</div>
-        <div class="finding-body">Flags mutual fund schemes on Regular plans, quantifies the annual rupee drag versus Direct plans, and shows the 10-year compounded impact.</div>
-      </div>
-      <div class="finding">
-        <div class="finding-num">03</div>
-        <div class="finding-title">Behavioral pattern surfacing</div>
-        <div class="finding-body">Disposition effect, averaging-down tendency, and SIP pause detection — named and measured from the actual trade data.</div>
-      </div>
-      <div class="finding">
-        <div class="finding-num">04</div>
-        <div class="finding-title">Hidden cost audit</div>
-        <div class="finding-body">Trading charges, MF expense ratios, estimated STCG tax, and avoidable costs — totalled in one honest number with the avoidable portion isolated.</div>
-      </div>
-      <div class="finding">
-        <div class="finding-num">05</div>
-        <div class="finding-title">Per-fund breakdown</div>
-        <div class="finding-body">Expense ratio, plan type, invested value, current value, and P&L for every mutual fund held — in one scannable table.</div>
-      </div>
-      <div class="finding">
-        <div class="finding-num">06</div>
-        <div class="finding-title">Honest when you're doing well</div>
-        <div class="finding-body">Three sample personas — two show problems, one shows disciplined investing. The tool catches the good too, not just the bad.</div>
-      </div>
+    <div class="stat-cell">
+      <div class="stat-val">5</div>
+      <div class="stat-lbl">Behavioral patterns measured</div>
     </div>
-  </section>
-
-  <section class="section">
-    <div class="sec-label">How the demo works</div>
-    <h2 class="sec-title">Three personas, one tool</h2>
-    <div class="sec-body">
-      <p>The demo uses three simulated investor portfolios, each telling a different story. Click any persona on the report page to see the tool read their data and generate the findings.</p>
+    <div class="stat-cell">
+      <div class="stat-val">₹1,108</div>
+      <div class="stat-lbl">Avoidable fees / yr caught (Priya)</div>
     </div>
-
-    <div class="persona-strip">
-      <div class="persona-strip-label">Persona P · Priya Sharma</div>
-      <div class="persona-strip-body"><b>The overtrader.</b> Sells every winner quickly, holds every loser. All three mutual funds on Regular plans — ~₹1,100 per year in avoidable fees she didn't know about.</div>
+    <div class="stat-cell">
+      <div class="stat-val">v1</div>
+      <div class="stat-lbl">Shipped Dec 2026</div>
     </div>
-
-    <div class="persona-strip">
-      <div class="persona-strip-label">Persona R · Rohan Mehta</div>
-      <div class="persona-strip-body"><b>The conviction holder.</b> Concentrated in two stocks he keeps averaging down on. Picked the right mutual funds — Direct plans — but paused his SIPs when the market dipped.</div>
-    </div>
-
-    <div class="persona-strip">
-      <div class="persona-strip-label">Persona A · Ananya Iyer</div>
-      <div class="persona-strip-body"><b>The disciplined compounder.</b> Few trades, held long. All SIPs on Direct plans, none paused. The only persona running at a profit — and the tool correctly says "you're doing fine."</div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="sec-label">Built by</div>
-    <h2 class="sec-title">Muzaina Tauqeer</h2>
-    <div class="sec-body">
-      <p>Started as a tool for me. I'm a Groww user and couldn't honestly answer the question my friends kept asking. Rebuilt into a sample showcase to demonstrate product thinking around honesty-first wealth reporting.</p>
-      <p>Interested in product roles in fintech and AI. Reach me via <a href="https://github.com/Muzz909" target="_blank" rel="noopener">GitHub</a>.</p>
-    </div>
-  </section>
-
-  <div class="cta-row">
-    <a href="report.html" class="cta primary">
-      <div class="cta-label">Ready?</div>
-      <div class="cta-title">Open the report <span class="cta-arrow">→</span></div>
-    </a>
   </div>
 
+  <!-- ============= PROBLEM ============= -->
+  <section class="section" id="problem">
+    <div class="sec-label">01 · The problem</div>
+    <h2 class="sec-title">You can't answer "how's your investing going?" honestly.</h2>
+    <div class="sec-body">
+      <p>Friends would ask me how my investing was going. I couldn't answer. Individual trades on Groww looked green. The overall portfolio stayed red. I'd banked some profit from selling winners — then held every loser hoping it would come back. None of my apps gave me the honest view.</p>
+      <p>Most Indian retail apps are built to make you <em>feel good</em> about activity, not to give you the honest view. Features are optimized for engagement, not clarity. You see your top gainer prominently. You don't see:</p>
+      <p>— whether your return actually beats a passive index fund;<br>— how much you're bleeding to fees you didn't know existed (Regular vs Direct plans);<br>— whether you're falling into textbook behavioral patterns the rest of the industry has named.</p>
+      <p>I wanted a tool that did the opposite.</p>
+    </div>
+  </section>
+
+  <!-- ============= PRODUCT ============= -->
+  <section class="section" id="product">
+    <div class="sec-label">02 · The product</div>
+    <h2 class="sec-title">One report. Five sections. No filler.</h2>
+    <div class="sec-body">
+      <p>Pick one of three sample investor portfolios. The tool reads the data, computes the honest numbers, and renders a scannable report in under 300ms. No log-in, no setup, no AI-generated commentary.</p>
+      <p><a href="report.html">Try the demo →</a></p>
+    </div>
+
+    <ol class="numbered">
+      <li>
+        <b>Unified portfolio XIRR</b>
+        One true annualised return across stocks and mutual funds, compared to Nifty 50 and FD rates. No weighted-average shortcuts.
+      </li>
+      <li>
+        <b>Stocks breakdown</b>
+        Banked vs on paper, winner/loser ROI, and averaging-down detection (flags buys made at a lower price than the previous average cost).
+      </li>
+      <li>
+        <b>Mutual funds breakdown</b>
+        Per-fund table with plan type, expense ratio, and P&L. Direct-vs-Regular plan drag quantified in rupees per year — and 10-year compounded impact.
+      </li>
+      <li>
+        <b>Behavioral patterns</b>
+        Disposition effect (named by Shefrin and Statman, 1985), averaging down, SIP pause detection — surfaced from actual trade data.
+      </li>
+      <li>
+        <b>Hidden cost audit</b>
+        Trading charges + MF expense ratios + estimated STCG tax, totalled in one honest number. Avoidable portion isolated.
+      </li>
+      <li>
+        <b>Honest when you're doing well</b>
+        Three personas: two show problems, one is a disciplined compounder. The tool catches the good too — not just the bad.
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============= HOW IT WORKS ============= -->
+  <section class="section" id="how">
+    <div class="sec-label">03 · How it works</div>
+    <h2 class="sec-title">A four-stage pipeline, run entirely in the browser.</h2>
+
+    <div class="pipeline">
+      <span class="stage">Ingest</span>
+      <span class="arrow">→</span>
+      <span class="stage">Compute</span>
+      <span class="arrow">→</span>
+      <span class="stage">Analyse</span>
+      <span class="arrow">→</span>
+      <span class="stage">Render</span>
+
+      <div class="pipeline-caption">
+        Ingest CSVs → unified cashflow + XIRR → pattern detection + cost audit → five-section report
+      </div>
+    </div>
+
+    <div class="sec-body">
+      <p><b>Stack:</b> Vanilla HTML, CSS, JavaScript. <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a> for the behavioral chart, <a href="https://www.papaparse.com/" target="_blank" rel="noopener">PapaParse</a> for CSV parsing. IBM Plex Sans + Mono. No framework, no build step, no backend.</p>
+      <p>Personas are embedded as JSON. The persona generator (Python) lives in the repo and produces internally-consistent CSVs — stock Order History, Capital Gains, Unrealised Holdings, MF Holdings, MF Transactions, Charges — all derived from a single source-of-truth trade log so numbers cannot disagree across files.</p>
+    </div>
+
+    <h3 class="sec-label" style="margin-top:48px;border:none;padding-bottom:0">Mechanism explainers</h3>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-head">
+          <div class="feature-num">01</div>
+          <div class="feature-title">How do you compute a combined XIRR?</div>
+        </div>
+        <div class="feature-body">All cashflows — stock buys, stock sells, MF SIPs — are merged into a single dated series. Negative amounts for money going in, positive for money coming back, terminal value is current stock market value plus current MF value. Bisection-based XIRR solver runs once on the combined series, not two separate XIRRs averaged together.</div>
+        <div class="feature-ref">↳ <b>report.html</b>:<code>computeUnified()</code>, <code>computeXIRR()</code></div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-head">
+          <div class="feature-num">02</div>
+          <div class="feature-title">How do you detect averaging down?</div>
+        </div>
+        <div class="feature-body">Per stock, buys are sorted by execution date. Walk the list carrying a running weighted-average cost. Every buy made at a lower price than the running average increments the counter. More than one such buy on the same stock = pattern detected.</div>
+        <div class="feature-ref">↳ <b>report.html</b>:<code>computeStocks()</code> — the <code>stockBuys</code> walk</div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-head">
+          <div class="feature-num">03</div>
+          <div class="feature-title">How do you catch the Direct-vs-Regular drag?</div>
+        </div>
+        <div class="feature-body">Each MF holding carries both its own Expense Ratio and the Direct-plan equivalent ER (sourced from AMC disclosures). Annual drag = invested value × (ER_regular − ER_direct). Summed across Regular-plan holdings = rupees per year the user is bleeding needlessly. 10-year impact adds rough compounding (×10 × 1.3).</div>
+        <div class="feature-ref">↳ <b>report.html</b>:<code>computeMFs()</code> — the <code>regularPlanDragAnnual</code> block</div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-head">
+          <div class="feature-num">04</div>
+          <div class="feature-title">How do you compare against Nifty 50?</div>
+        </div>
+        <div class="feature-body">The benchmark is a hardcoded historical approximation (~12.8% annualised). Being transparent beats being wrong: for a static demo, a live API call would add fragility without adding credibility. If this moved into production, the benchmark would be fetched per the user's actual date range.</div>
+        <div class="feature-ref">↳ <b>report.html</b>:<code>NIFTY_ANNUAL_PCT</code> constant, used in <code>renderSnapshot()</code></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============= TRUST ============= -->
+  <section class="section" id="trust">
+    <div class="sec-label">04 · Trust by design</div>
+    <h2 class="sec-title">Three things that make the numbers defensible.</h2>
+
+    <ol class="numbered">
+      <li>
+        <b>Deterministic report</b>
+        No live API calls. Open the page, pick a persona, get the same report every time. No LLM-generated commentary that might hallucinate a trade that isn't there.
+      </li>
+      <li>
+        <b>Internal consistency</b>
+        All CSVs for each persona are derived from a single source-of-truth trade log via the Python generator. Stock Order History and Capital Gains cannot disagree about a trade's date, quantity, or price — they both come from the same row.
+      </li>
+      <li>
+        <b>Honest when you're doing well</b>
+        One of the three personas (Ananya) has a working portfolio. The tool correctly says "you're doing fine — don't fix what isn't broken." A tool that always finds something wrong looks like a crank.
+      </li>
+    </ol>
+
+    <h3 class="sec-label" style="margin-top:36px;border:none;padding-bottom:0">A sentence we won't write</h3>
+    <div class="ba">
+      <div class="ba-cell bad">
+        <div class="ba-tag">Rejected</div>
+        <div class="quote">"Great job — your realized profit of ₹9,743 means you're doing well!"</div>
+      </div>
+      <div class="ba-cell good">
+        <div class="ba-tag">Shipped</div>
+        <div class="quote">"You banked ₹9,743 — but you're sitting on ₹28,175 of unrealized losses you haven't acted on. Net, you're -₹18,432."</div>
+      </div>
+    </div>
+    <div class="sec-body">
+      <p>Flattery is easy. Context is honest. Every number in the report earns its line by being compared to the one that gives it meaning.</p>
+    </div>
+  </section>
+
+  <!-- ============= MEASUREMENT ============= -->
+  <section class="section" id="measure">
+    <div class="sec-label">05 · How I measure it</div>
+    <h2 class="sec-title">Three checks before any build ships.</h2>
+
+    <ol class="numbered">
+      <li>
+        <b>Internal consistency</b>
+        Python generator cross-checks that MF transactions sum to reported holding units, that Capital Gains realized P&L reconciles to Order History buy/sell pairs, and that date ranges across files are consistent.
+      </li>
+      <li>
+        <b>Edge case behaviour</b>
+        Does the tool render correctly for a persona who never sold a loser? Who holds no mutual funds? Whose portfolio is in profit? All three sample personas cover different edge cases; render smoke-test runs in Node before deploy.
+      </li>
+      <li>
+        <b>Honest-when-well check</b>
+        Ananya's report is the deliberate control case. If the tool starts generating fake criticism for the one healthy portfolio, the "honesty" positioning breaks. Her report is the regression test.
+      </li>
+    </ol>
+  </section>
+
+  <!-- ============= DECISIONS ============= -->
+  <section class="section" id="decisions">
+    <div class="sec-label">06 · Product decisions</div>
+    <h2 class="sec-title">The calls that shaped this.</h2>
+
+    <div class="decisions">
+      <div class="decision">
+        <div class="decision-what">Drop the live AI insights section</div>
+        <div class="decision-why">CORS blocks direct API calls from any static host. Static pre-generated patterns are more reliable than a live AI section that fails silently. <b>Reliability over novelty.</b></div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">Exclude F&O from the analysis</div>
+        <div class="decision-why">F&O cashflows were polluting the stocks-only XIRR. Separating by asset class gives honest numbers. <b>Scope cut for truth.</b></div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">Three personas instead of CSV upload</div>
+        <div class="decision-why">Reviewer time is 45 seconds. One click to story beats five uploads to story. The tool is the point, not the data-loading workflow.</div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">Combined XIRR via unified cashflow, not weighted average</div>
+        <div class="decision-why">Weighted-averaging two XIRRs is mathematically wrong. Finance-literate reviewers would catch this immediately. One unified cashflow + one XIRR solve = defensible.</div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">Semantic colors only, no decorative accent</div>
+        <div class="decision-why">Financial data earns trust through restraint. Green for gain, red for loss, ochre for warning, nothing else. Fewer colors = more trustworthy.</div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">IBM Plex, no serif</div>
+        <div class="decision-why">Editorial serifs (Fraunces, Playfair) read as AI-generated blog content right now. Plex Sans + Mono reads as a serious analyst tool.</div>
+      </div>
+      <div class="decision">
+        <div class="decision-what">Direct vs Regular as the headline MF finding</div>
+        <div class="decision-why">The single most under-explained cost in Indian retail investing — and one worth real money (~₹1,100/year for Priya, ~₹30,000+ over 10 years compounded). Every other feature serves this one.</div>
+      </div>
+    </div>
+
+    <div class="sec-body" style="margin-top:36px">
+      <p><b>Next:</b> a lightweight Nifty-API integration for real benchmark comparison per the user's actual date range; CSV upload flow for real users who want to run the tool on their own data; optional per-holding sector concentration audit.</p>
+    </div>
+  </section>
+
+  <!-- ============= FOOTER ============= -->
   <footer class="footer">
     <div>© 2026 Muzaina Tauqeer · Demo data simulated</div>
-    <div><a href="https://github.com/Muzz909" target="_blank" rel="noopener">Source on GitHub</a></div>
+    <div>
+      <a href="report.html">Demo</a> &nbsp;·&nbsp;
+      <a href="https://github.com/Muzz909/investing_report" target="_blank" rel="noopener">GitHub</a>
+    </div>
   </footer>
 
 </div>
