@@ -2,7 +2,7 @@
 
 A reporting tool for Indian retail investors — reads stock and mutual fund data together, and surfaces what the numbers mean. Not what you'd like them to mean.
 
-**Live demo:** https://muzz909.github.io/portfolio-honesty/
+**Live demo:** https://muzz909.github.io/investing_report/
 
 ## What this is
 
