@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio honesty report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --paper:#F3F1EC;
+    --paper-2:#EBE8E0;
+    --paper-3:#E1DCCE;
+    --ink:#141412;
+    --ink-soft:#3A3833;
+    --muted:#6B6862;
+    --faint:#9B968C;
+    --rule:#D5D0C5;
+    --rule-soft:#E6E1D6;
+    --gain:#0D5E33;
+    --gain-soft:#DBE8DF;
+    --loss:#94221C;
+    --loss-soft:#F2D5D0;
+    --amber:#B8730E;
+    --amber-soft:#F3E1BF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,sans-serif;line-height:1.55;font-feature-settings:"tnum" 1,"kern" 1}
+
+  /* ============= LANDING ============= */
+  #landing{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:48px 24px;background:var(--paper)}
+  .landing-inner{max-width:960px;width:100%}
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:64px;padding-bottom:24px;border-bottom:1px solid var(--rule)}
+  .brand-mark{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+  .brand-mark b{color:var(--ink);font-weight:500}
+  .brand-back{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);text-decoration:none;text-transform:uppercase}
+  .brand-back:hover{color:var(--ink)}
+
+  .landing-hero h1{font-family:'IBM Plex Sans',sans-serif;font-size:clamp(44px,6.5vw,76px);line-height:1;font-weight:600;margin:0 0 20px;letter-spacing:-.025em;color:var(--ink)}
+  .landing-hero .emphasise{font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px;text-decoration-color:var(--ink)}
+  .landing-hero .sub{font-size:17px;line-height:1.55;color:var(--ink-soft);margin:0 0 20px;max-width:56ch}
+  .landing-hero .small{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.08em;color:var(--muted);line-height:1.7;margin-bottom:48px}
+
+  .persona-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin:48px 0 20px}
+
+  .persona-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+  .persona-card{background:var(--paper);padding:28px 26px 30px;cursor:pointer;transition:background .15s;text-align:left;border:none;font-family:inherit;color:var(--ink);position:relative;display:block}
+  .persona-card:hover{background:var(--paper-2)}
+  .persona-card:focus-visible{outline:2px solid var(--ink);outline-offset:-4px}
+  .persona-letter{position:absolute;top:22px;right:24px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+  .persona-name{font-weight:600;font-size:22px;letter-spacing:-.01em;margin:0 0 12px;color:var(--ink)}
+  .persona-quote{font-size:14.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:18px;font-style:italic}
+  .persona-stats{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.02em;color:var(--muted);line-height:1.7;border-top:1px solid var(--rule-soft);padding-top:14px}
+  .persona-stats .signal{color:var(--ink-soft)}
+  .persona-cta{margin-top:18px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink)}
+  .persona-cta::after{content:" →"}
+
+  .landing-foot{margin-top:56px;padding-top:24px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-start;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap;gap:16px}
+  .landing-foot a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+  .landing-foot a:hover{border-bottom-color:var(--ink)}
+
+  /* ============= REPORT ============= */
+  #report{display:none;max-width:860px;margin:0 auto;padding:52px 32px 120px}
+
+  .r-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:56px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+  .r-top .mark{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+  .r-top .mark b{color:var(--ink);font-weight:500}
+  .back-btn{background:none;border:none;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;cursor:pointer;padding:0;text-transform:uppercase}
+  .back-btn:hover{color:var(--ink)}
+
+  .r-head{margin-bottom:72px}
+  .r-head .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .r-head h2{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:48px;margin:0 0 14px;line-height:1;letter-spacing:-.025em;color:var(--ink)}
+  .r-head .concern{font-size:17px;color:var(--ink-soft);margin:0 0 22px;line-height:1.5;font-style:italic;max-width:48ch}
+  .r-head .meta{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.02em;color:var(--muted);display:flex;gap:28px;flex-wrap:wrap;padding-top:18px;border-top:1px solid var(--rule)}
+  .r-head .meta span b{color:var(--ink);font-weight:500}
+
+  /* sticky TOC */
+  .toc{position:sticky;top:0;background:rgba(243,241,236,0.96);backdrop-filter:blur(8px);padding:14px 32px;margin:0 -32px 48px;z-index:10;border-bottom:1px solid var(--rule);display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+  .toc::-webkit-scrollbar{display:none}
+  .toc a{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-decoration:none;white-space:nowrap;text-transform:uppercase;padding:4px 0;border-bottom:2px solid transparent;transition:color .1s}
+  .toc a:hover{color:var(--ink)}
+  .toc a.active{color:var(--ink);border-bottom-color:var(--ink)}
+
+  .section{margin-bottom:84px;scroll-margin-top:70px}
+  .sec-head{margin-bottom:28px}
+  .sec-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+  .sec-eyebrow .num{color:var(--ink);font-weight:500}
+  .sec-eyebrow .num::after{content:"";display:inline-block;width:32px;height:1px;background:var(--rule);margin-left:14px;vertical-align:middle}
+  .sec-title{font-family:'IBM Plex Sans',sans-serif;font-weight:600;font-size:34px;line-height:1.1;margin:0 0 14px;letter-spacing:-.02em;color:var(--ink)}
+  .sec-lede{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0;max-width:58ch}
+
+  /* The huge number */
+  .huge{font-family:'IBM Plex Sans',sans-serif;font-weight:700;font-size:84px;line-height:1;letter-spacing:-.045em;margin:24px 0 8px;color:var(--ink);font-feature-settings:"tnum" 1}
+  .huge.gain{color:var(--gain)}
+  .huge.loss{color:var(--loss)}
+  .huge.amber{color:var(--amber)}
+  .huge .rupee{font-size:.4em;font-weight:500;opacity:.55;margin-right:6px;vertical-align:.14em}
+  .huge .pct{font-size:.44em;font-weight:500;opacity:.55;margin-left:2px;vertical-align:.2em}
+  .huge-cap{font-size:15px;color:var(--ink-soft);margin:14px 0 0;line-height:1.55;max-width:56ch}
+  .huge-cap b{color:var(--ink);font-weight:600}
+
+  /* stat grids (hairline dividers) */
+  .grid-2,.grid-3,.grid-4{display:grid;gap:1px;background:var(--rule);margin:28px 0;border:1px solid var(--rule)}
+  .grid-2{grid-template-columns:repeat(2,1fr)}
+  .grid-3{grid-template-columns:repeat(3,1fr)}
+  .grid-4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:640px){
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+  }
+  .stat{background:var(--paper);padding:20px 18px}
+  .stat.gain-tint{background:var(--gain-soft)}
+  .stat.loss-tint{background:var(--loss-soft)}
+  .stat.amber-tint{background:var(--amber-soft)}
+  .stat.paper-tint{background:var(--paper-2)}
+  .stat-num{font-weight:600;font-size:26px;line-height:1;letter-spacing:-.015em;color:var(--ink);font-feature-settings:"tnum" 1}
+  .stat-num.gain{color:var(--gain)}
+  .stat-num.loss{color:var(--loss)}
+  .stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:10px}
+  .stat-detail{font-size:12.5px;color:var(--ink-soft);margin-top:8px;line-height:1.5}
+
+  .sub-lbl{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin:36px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+
+  /* Callouts */
+  .callout{background:transparent;border-left:3px solid var(--ink);padding:4px 0 4px 20px;font-size:15px;line-height:1.65;margin:24px 0;color:var(--ink-soft)}
+  .callout b{color:var(--ink);font-weight:600}
+  .callout.gain{border-left-color:var(--gain)}
+  .callout.gain b{color:var(--gain)}
+  .callout.loss{border-left-color:var(--loss)}
+  .callout.loss b{color:var(--loss)}
+  .callout.warn{border-left-color:var(--amber)}
+  .callout.warn b{color:var(--amber)}
+
+  /* Tip (info dropdown) */
+  .tip{display:inline-flex;align-items:center;gap:6px;background:none;border:none;padding:0;margin-left:8px;color:var(--muted);cursor:pointer;font-family:inherit;vertical-align:baseline}
+  .tip-dot{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid var(--muted);border-radius:50%;font-size:10px;font-weight:500;color:var(--muted);line-height:1;font-family:'IBM Plex Sans',sans-serif}
+  .tip:hover .tip-dot{color:var(--ink);border-color:var(--ink)}
+  .tip-text{display:none;background:var(--paper-2);border-left:2px solid var(--muted);padding:14px 18px;font-size:14px;line-height:1.6;color:var(--ink-soft);margin:10px 0;max-width:60ch}
+  .tip-text.open{display:block}
+  .tip-text b{color:var(--ink);font-weight:600}
+
+  /* Tables */
+  .table-wrap{overflow-x:auto;margin-top:14px}
+  .table{width:100%;border-collapse:collapse;font-size:14px;min-width:580px}
+  .table th{text-align:left;padding:11px 10px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--muted);border-bottom:1px solid var(--ink);font-weight:500;text-transform:uppercase}
+  .table td{padding:14px 10px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+  .table td.num{font-family:'IBM Plex Mono',monospace;text-align:right;font-feature-settings:"tnum" 1}
+  .table td.gain{color:var(--gain)}
+  .table td.loss{color:var(--loss)}
+  .table .scheme-name{font-weight:500;color:var(--ink)}
+  .table .scheme-cat{font-size:11.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;letter-spacing:.02em;margin-top:2px}
+  .plan-tag{display:inline-block;padding:2px 8px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500}
+  .plan-reg{background:var(--loss-soft);color:var(--loss)}
+  .plan-dir{background:var(--gain-soft);color:var(--gain)}
+  @media (max-width:640px){
+    .table .er-col{display:none}
+    .table{min-width:unset}
+  }
+
+  /* Benchmark comparison strip */
+  .bench{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--rule);margin-top:28px;border:1px solid var(--rule)}
+  .bench-cell{background:var(--paper);padding:18px 16px}
+  .bench-cell.you{background:var(--paper-2)}
+  .bench-num{font-size:22px;font-weight:600;line-height:1;letter-spacing:-.01em;color:var(--ink);font-feature-settings:"tnum" 1}
+  .bench-num.gain{color:var(--gain)}
+  .bench-num.loss{color:var(--loss)}
+  .bench-lbl{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+  .bench-sub{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+  @media (max-width:560px){
+    .bench{grid-template-columns:1fr}
+  }
+
+  /* Behavior chart container */
+  .chart-wrap{background:var(--paper-2);padding:24px;margin:20px 0}
+  .chart-wrap canvas{max-height:200px}
+
+  .footer-note{margin-top:88px;padding-top:28px;border-top:1px solid var(--rule);font-size:13px;color:var(--muted);text-align:left;line-height:1.7;max-width:60ch;font-family:'IBM Plex Mono',monospace;letter-spacing:.02em}
+
+  @media (max-width:640px){
+    #report{padding:40px 20px 80px}
+    .r-head h2{font-size:36px}
+    .sec-title{font-size:26px}
+    .huge{font-size:60px}
+    .toc{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;gap:18px}
+    .landing-hero h1{font-size:40px}
+    .brand{margin-bottom:40px}
+    #landing{padding:32px 20px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============= LANDING ============= -->
+<section id="landing">
+  <div class="landing-inner">
+    <div class="brand">
+      <div class="brand-mark"><b>Portfolio honesty report</b> · A sample tool</div>
+      <a class="brand-back" href="index.html">← Overview</a>
+    </div>
+
+    <div class="landing-hero">
+      <h1>How's your money <span class="emphasise">actually</span> doing?</h1>
+      <p class="sub">A reporting tool for Indian retail investors — reads stock and mutual fund data together, and tells you what the numbers mean. Not what you'd like them to mean.</p>
+      <div class="small">Most retail apps show you returns. This one shows you returns, hidden costs, behavioral patterns, and what each is worth in rupees.</div>
+    </div>
+
+    <div class="persona-label">Whose report would you like to see?</div>
+    <div class="persona-grid" id="personaGrid"></div>
+
+    <div class="landing-foot">
+      <div>Built by Muzaina Tauqeer · Demo data is simulated</div>
+      <div><a href="https://github.com/Muzz909" target="_blank" rel="noopener">github.com/muzz909</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= REPORT ============= -->
+<section id="report">
+  <div class="r-top">
+    <div class="mark"><b>Portfolio honesty report</b></div>
+    <button class="back-btn" id="backBtn">← Back to persona picker</button>
+  </div>
+
+  <header class="r-head">
+    <div class="label">Reader</div>
+    <h2 id="headName"></h2>
+    <p class="concern" id="headConcern"></p>
+    <div class="meta" id="headMeta"></div>
+  </header>
+
+  <nav class="toc" id="toc"></nav>
+  <div id="sections"></div>
+
+  <div class="footer-note">
+    All data shown is simulated for demo purposes. Nothing here is investment advice. The point is to show investors a more honest view of their own numbers than most retail apps do.
+  </div>
+</section>
+
+<script>
+(function(){
+
+// ============= EMBEDDED PERSONA DATA =============
+const PERSONAS = {
+  "priya": {
+    "name": "Priya Sharma",
+    "tagline": "Sells every winner fast. Averages down into losers. Banks small profits while her portfolio quietly bleeds.",
+    "concern": "My wins feel satisfying but I can't tell if I'm actually making money",
+    "snapshot": "15 stock trades \u00b7 3 mutual funds (all Regular plan)",
+    "capital_gains_csv": "Stock name,ISIN,Quantity,Buy date,Buy price,Buy value,Sell date,Sell price,Sell value,Realised P&L\nTATA MOTORS LTD,INE155A01022,15,08-02-2026,820.0,12300.0,22-02-2026,862.0,12930.0,630.0\nADANI PORTS LTD,INE742F01042,12,14-03-2026,1340.0,16080.0,29-03-2026,1398.0,16776.0,696.0\nZOMATO LTD,INE758T01015,180,20-04-2026,285.0,51300.0,05-05-2026,299.5,53910.0,2610.0\nHINDUSTAN AERONAUTICS LTD,INE066F01020,8,02-05-2026,4350.0,34800.0,15-05-2026,4532.0,36256.0,1456.0\nIREDA,INE053F01010,95,08-06-2026,162.0,15390.0,23-06-2026,174.8,16606.0,1216.0\nBANK OF BARODA,INE028A01039,110,25-07-2026,258.0,28380.0,08-08-2026,273.5,30085.0,1705.0\nVEDANTA LTD,INE205A01025,55,12-09-2026,445.0,24475.0,26-09-2026,471.0,25905.0,1430.0",
+    "order_history_csv": "Stock name,Symbol,ISIN,Type,Quantity,Value,Exchange,Exchange Order Id,Execution date and time,Order status\nTATA MOTORS LTD,TATAMOTORS,INE155A01022,BUY,15,12300.0,NSE,1100000000000000,08-02-2026 09:30 AM,Executed\nTATA MOTORS LTD,TATAMOTORS,INE155A01022,SELL,15,12930.0,NSE,1100000000000001,22-02-2026 02:30 PM,Executed\nADANI PORTS LTD,ADANIPORTS,INE742F01042,BUY,12,16080.0,NSE,1100000000000002,14-03-2026 09:30 AM,Executed\nADANI PORTS LTD,ADANIPORTS,INE742F01042,SELL,12,16776.0,NSE,1100000000000003,29-03-2026 02:30 PM,Executed\nZOMATO LTD,ZOMATO,INE758T01015,BUY,180,51300.0,NSE,1100000000000004,20-04-2026 09:30 AM,Executed\nPAYTM,PAYTM,INE982J01020,BUY,25,19550.0,NSE,1100000000000014,20-04-2026 09:30 AM,Executed\nHINDUSTAN AERONAUTICS LTD,HAL,INE066F01020,BUY,8,34800.0,NSE,1100000000000006,02-05-2026 09:30 AM,Executed\nZOMATO LTD,ZOMATO,INE758T01015,SELL,180,53910.0,NSE,1100000000000005,05-05-2026 02:30 PM,Executed\nZEE ENTERTAINMENT,ZEEL,INE256A01028,BUY,180,25560.0,NSE,1100000000000017,05-05-2026 09:30 AM,Executed\nHINDUSTAN AERONAUTICS LTD,HAL,INE066F01020,SELL,8,36256.0,NSE,1100000000000007,15-05-2026 02:30 PM,Executed\nIREDA,IREDA,INE053F01010,BUY,95,15390.0,NSE,1100000000000008,08-06-2026 09:30 AM,Executed\nYES BANK,YESBANK,INE528G01035,BUY,400,9520.0,NSE,1100000000000019,12-06-2026 09:30 AM,Executed\nPAYTM,PAYTM,INE982J01020,BUY,20,13700.0,NSE,1100000000000015,18-06-2026 09:30 AM,Executed\nIREDA,IREDA,INE053F01010,SELL,95,16606.0,NSE,1100000000000009,23-06-2026 02:30 PM,Executed\nBANK OF BARODA,BANKBARODA,INE028A01039,BUY,110,28380.0,NSE,1100000000000010,25-07-2026 09:30 AM,Executed\nZEE ENTERTAINMENT,ZEEL,INE256A01028,BUY,150,19200.0,NSE,1100000000000018,28-07-2026 09:30 AM,Executed\nBANK OF BARODA,BANKBARODA,INE028A01039,SELL,110,30085.0,NSE,1100000000000011,08-08-2026 02:30 PM,Executed\nVEDANTA LTD,VEDL,INE205A01025,BUY,55,24475.0,NSE,1100000000000012,12-09-2026 09:30 AM,Executed\nPAYTM,PAYTM,INE982J01020,BUY,15,8970.0,NSE,1100000000000016,15-09-2026 09:30 AM,Executed\nVEDANTA LTD,VEDL,INE205A01025,SELL,55,25905.0,NSE,1100000000000013,26-09-2026 02:30 PM,Executed\nYES BANK,YESBANK,INE528G01035,BUY,300,6450.0,NSE,1100000000000020,03-10-2026 09:30 AM,Executed\nRAILTEL CORP INDIA,RAILTEL,INE0DD101019,BUY,35,14630.0,NSE,1100000000000021,22-11-2026 09:30 AM,Executed",
+    "unrealised_csv": "Stock name,ISIN,Quantity,Avg Buy price,Buy value,Closing price,Closing value,Unrealised P&L,Unrealised P&L %\nPAYTM,INE982J01020,60,703.67,42220.0,512.0,30720.0,-11500.0,-27.24%\nZEE ENTERTAINMENT,INE256A01028,330,135.64,44760.0,98.5,32505.0,-12255.0,-27.38%\nYES BANK,INE528G01035,700,22.81,15970.0,18.2,12740.0,-3230.0,-20.23%\nRAILTEL CORP INDIA,INE0DD101019,35,418.0,14630.0,384.0,13440.0,-1190.0,-8.13%",
+    "charges_csv": "item,value\nExchange Transaction Charges,16.02\nSEBI Charges,0.49\nSTT,492.77\nStamp Duty,73.92\nIPFT Charges,0\nBrokerage,147.83\nCDSL DP Charges,68.25\nGroww DP Charges,49.28\nTotal GST,29.49\nTotal Charges,878.05",
+    "mf_holdings_csv": "Scheme name,ISIN,AMC,Plan,Category,Expense Ratio %,Direct Expense Ratio %,Units,Avg NAV,Current NAV,Invested Value,Current Value,Unrealised P&L,Unrealised P&L %\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,HDFC Mutual Fund,Regular,Equity: Mid Cap,1.65,0.85,292.7929,187.8461,196.8,55000.0,57621.64,2621.64,4.77%\nSBI Small Cap Fund,INF200K01V89,SBI Mutual Fund,Regular,Equity: Small Cap,1.62,0.74,197.3218,167.2395,171.34,33000.0,33809.12,809.12,2.45%\nAxis Bluechip Fund,INF846K01DE0,Axis Mutual Fund,Regular,Equity: Large Cap,1.63,0.58,607.1035,59.298,60.95,36000.0,37002.96,1002.96,2.79%",
+    "mf_transactions_csv": "Scheme name,ISIN,Transaction Date,Transaction Type,Units,NAV,Amount\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,01-02-2026,SIP,27.7689,180.0573,5000\nSBI Small Cap Fund,INF200K01V89,15-02-2026,SIP,18.3717,163.2948,3000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,03-03-2026,SIP,27.5267,181.6418,5000\nSBI Small Cap Fund,INF200K01V89,17-03-2026,SIP,18.2825,164.0914,3000\nAxis Bluechip Fund,INF846K01DE0,01-04-2026,SIP,69.0988,57.8881,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,02-04-2026,SIP,27.2887,183.2263,5000\nSBI Small Cap Fund,INF200K01V89,16-04-2026,SIP,18.1942,164.8879,3000\nAxis Bluechip Fund,INF846K01DE0,01-05-2026,SIP,68.6765,58.2441,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,02-05-2026,SIP,27.0547,184.8107,5000\nSBI Small Cap Fund,INF200K01V89,16-05-2026,SIP,18.1067,165.6845,3000\nAxis Bluechip Fund,INF846K01DE0,31-05-2026,SIP,68.2592,58.6002,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,01-06-2026,SIP,26.8247,186.3952,5000\nSBI Small Cap Fund,INF200K01V89,15-06-2026,SIP,18.0201,166.481,3000\nAxis Bluechip Fund,INF846K01DE0,30-06-2026,SIP,67.847,58.9562,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,01-07-2026,SIP,26.5986,187.9797,5000\nSBI Small Cap Fund,INF200K01V89,15-07-2026,SIP,17.9343,167.2776,3000\nAxis Bluechip Fund,INF846K01DE0,30-07-2026,SIP,67.4398,59.3122,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,31-07-2026,SIP,26.3763,189.5642,5000\nSBI Small Cap Fund,INF200K01V89,14-08-2026,SIP,17.8493,168.0741,3000\nAxis Bluechip Fund,INF846K01DE0,29-08-2026,SIP,67.0373,59.6683,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,30-08-2026,SIP,26.1576,191.1487,5000\nSBI Small Cap Fund,INF200K01V89,13-09-2026,SIP,17.7651,168.8707,3000\nAxis Bluechip Fund,INF846K01DE0,28-09-2026,SIP,66.6397,60.0243,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,29-09-2026,SIP,25.9426,192.7332,5000\nSBI Small Cap Fund,INF200K01V89,13-10-2026,SIP,17.6817,169.6672,3000\nAxis Bluechip Fund,INF846K01DE0,28-10-2026,SIP,66.2468,60.3803,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,29-10-2026,SIP,25.7311,194.3176,5000\nSBI Small Cap Fund,INF200K01V89,12-11-2026,SIP,17.599,170.4638,3000\nAxis Bluechip Fund,INF846K01DE0,27-11-2026,SIP,65.8584,60.7364,4000\nHDFC Mid-Cap Opportunities Fund,INF179K01BB8,28-11-2026,SIP,25.523,195.9021,5000\nSBI Small Cap Fund,INF200K01V89,12-12-2026,SIP,17.5172,171.2603,3000"
+  },
+  "rohan": {
+    "name": "Rohan Mehta",
+    "tagline": "Concentrated in two conviction losers he keeps doubling down on. One real winner carrying the portfolio. Paused his SIPs when the market dropped.",
+    "concern": "I'm bullish on my picks \u2014 just need them to come back",
+    "snapshot": "11 stock trades \u00b7 2 mutual funds (Direct plan, SIPs paused)",
+    "capital_gains_csv": "Stock name,ISIN,Quantity,Buy date,Buy price,Buy value,Sell date,Sell price,Sell value,Realised P&L\nBHARAT ELECTRONICS,INE263A01024,40,12-02-2026,310.0,12400.0,18-04-2026,358.0,14320.0,1920.0\nCOAL INDIA LTD,INE522F01014,50,15-03-2026,388.0,19400.0,10-05-2026,406.0,20300.0,900.0\nHINDALCO IND LTD,INE038A01020,35,20-05-2026,680.0,23800.0,18-07-2026,712.0,24920.0,1120.0",
+    "order_history_csv": "Stock name,Symbol,ISIN,Type,Quantity,Value,Exchange,Exchange Order Id,Execution date and time,Order status\nBHARAT ELECTRONICS,BEL,INE263A01024,BUY,40,12400.0,NSE,1100000000000000,12-02-2026 09:30 AM,Executed\nADANI GREEN ENERGY,ADANIGREEN,INE364U01010,BUY,20,37000.0,NSE,1100000000000006,10-03-2026 09:30 AM,Executed\nDIVIS LABORATORIES,DIVISLAB,INE361B01024,BUY,15,70200.0,NSE,1100000000000013,12-03-2026 09:30 AM,Executed\nCOAL INDIA LTD,COALINDIA,INE522F01014,BUY,50,19400.0,NSE,1100000000000002,15-03-2026 09:30 AM,Executed\nBHARAT ELECTRONICS,BEL,INE263A01024,SELL,40,14320.0,NSE,1100000000000001,18-04-2026 02:30 PM,Executed\nVODAFONE IDEA,IDEA,INE669E01016,BUY,1500,21300.0,NSE,1100000000000010,22-04-2026 09:30 AM,Executed\nADANI GREEN ENERGY,ADANIGREEN,INE364U01010,BUY,18,30240.0,NSE,1100000000000007,02-05-2026 09:30 AM,Executed\nCOAL INDIA LTD,COALINDIA,INE522F01014,SELL,50,20300.0,NSE,1100000000000003,10-05-2026 02:30 PM,Executed\nHINDALCO IND LTD,HINDALCO,INE038A01020,BUY,35,23800.0,NSE,1100000000000004,20-05-2026 09:30 AM,Executed\nVODAFONE IDEA,IDEA,INE669E01016,BUY,1200,15360.0,NSE,1100000000000011,15-07-2026 09:30 AM,Executed\nHINDALCO IND LTD,HINDALCO,INE038A01020,SELL,35,24920.0,NSE,1100000000000005,18-07-2026 02:30 PM,Executed\nADANI GREEN ENERGY,ADANIGREEN,INE364U01010,BUY,15,22800.0,NSE,1100000000000008,25-07-2026 09:30 AM,Executed\nVODAFONE IDEA,IDEA,INE669E01016,BUY,1000,11500.0,NSE,1100000000000012,08-10-2026 09:30 AM,Executed\nADANI GREEN ENERGY,ADANIGREEN,INE364U01010,BUY,12,16560.0,NSE,1100000000000009,20-10-2026 09:30 AM,Executed",
+    "unrealised_csv": "Stock name,ISIN,Quantity,Avg Buy price,Buy value,Closing price,Closing value,Unrealised P&L,Unrealised P&L %\nADANI GREEN ENERGY,INE364U01010,65,1640.0,106600.0,1180.0,76700.0,-29900.0,-28.05%\nVODAFONE IDEA,INE669E01016,3700,13.02,48160.0,9.8,36260.0,-11900.0,-24.71%\nDIVIS LABORATORIES,INE361B01024,15,4680.0,70200.0,5420.0,81300.0,11100.0,15.81%",
+    "charges_csv": "item,value\nExchange Transaction Charges,11.05\nSEBI Charges,0.34\nSTT,340.1\nStamp Duty,51.01\nIPFT Charges,0\nBrokerage,102.03\nCDSL DP Charges,68.25\nGroww DP Charges,34.01\nTotal GST,20.35\nTotal Charges,627.14",
+    "mf_holdings_csv": "Scheme name,ISIN,AMC,Plan,Category,Expense Ratio %,Direct Expense Ratio %,Units,Avg NAV,Current NAV,Invested Value,Current Value,Unrealised P&L,Unrealised P&L %\nParag Parikh Flexi Cap Fund,INF879O01027,PPFAS Mutual Fund,Direct,Equity: Flexi Cap,0.64,0.64,860.0445,81.3911,87.41,70000.0,75176.49,5176.49,7.39%\nMirae Asset Large Cap Fund,INF769K01AX2,Mirae Asset Mutual Fund,Direct,Equity: Large Cap,0.54,0.54,458.6073,104.6647,108.72,48000.0,49859.79,1859.79,3.87%",
+    "mf_transactions_csv": "Scheme name,ISIN,Transaction Date,Transaction Type,Units,NAV,Amount\nParag Parikh Flexi Cap Fund,INF879O01027,01-02-2026,SIP,126.5057,79.0478,10000\nMirae Asset Large Cap Fund,INF769K01AX2,01-03-2026,SIP,77.4776,103.2556,8000\nParag Parikh Flexi Cap Fund,INF879O01027,03-03-2026,SIP,125.2519,79.8391,10000\nMirae Asset Large Cap Fund,INF769K01AX2,31-03-2026,SIP,77.0544,103.8228,8000\nParag Parikh Flexi Cap Fund,INF879O01027,02-04-2026,SIP,124.0225,80.6305,10000\nMirae Asset Large Cap Fund,INF769K01AX2,30-04-2026,SIP,76.6356,104.3901,8000\nParag Parikh Flexi Cap Fund,INF879O01027,02-05-2026,SIP,122.8171,81.4219,10000\nMirae Asset Large Cap Fund,INF769K01AX2,30-05-2026,SIP,76.2215,104.9573,8000\nParag Parikh Flexi Cap Fund,INF879O01027,01-06-2026,SIP,121.6348,82.2133,10000\nMirae Asset Large Cap Fund,INF769K01AX2,29-06-2026,SIP,75.8118,105.5245,8000\nParag Parikh Flexi Cap Fund,INF879O01027,01-07-2026,SIP,120.4751,83.0047,10000\nMirae Asset Large Cap Fund,INF769K01AX2,29-07-2026,SIP,75.4064,106.0918,8000\nParag Parikh Flexi Cap Fund,INF879O01027,31-07-2026,SIP,119.3374,83.796,10000"
+  },
+  "ananya": {
+    "name": "Ananya Iyer",
+    "tagline": "Disciplined. Holds through noise. Steady SIPs in Direct plans. Portfolio quietly working.",
+    "concern": "I invest small amounts consistently, usually just sit on things",
+    "snapshot": "8 stock trades \u00b7 4 mutual funds (Direct plan, SIPs never paused)",
+    "capital_gains_csv": "Stock name,ISIN,Quantity,Buy date,Buy price,Buy value,Sell date,Sell price,Sell value,Realised P&L\nITC LTD,INE154A01025,30,05-02-2026,442.0,13260.0,20-07-2026,471.0,14130.0,870.0\nHDFC BANK LTD,INE040A01034,10,12-03-2026,1620.0,16200.0,28-08-2026,1698.0,16980.0,780.0\nICICI BANK LTD,INE090A01021,15,28-04-2026,1180.0,17700.0,15-10-2026,1248.0,18720.0,1020.0",
+    "order_history_csv": "Stock name,Symbol,ISIN,Type,Quantity,Value,Exchange,Exchange Order Id,Execution date and time,Order status\nITC LTD,ITC,INE154A01025,BUY,30,13260.0,NSE,1100000000000000,05-02-2026 09:30 AM,Executed\nASIAN PAINTS LTD,ASIANPAINT,INE021A01026,BUY,12,33840.0,NSE,1100000000000006,05-03-2026 09:30 AM,Executed\nHDFC BANK LTD,HDFCBANK,INE040A01034,BUY,10,16200.0,NSE,1100000000000002,12-03-2026 09:30 AM,Executed\nNESTLE INDIA LTD,NESTLEIND,INE239A01024,BUY,5,121000.0,NSE,1100000000000007,20-04-2026 09:30 AM,Executed\nICICI BANK LTD,ICICIBANK,INE090A01021,BUY,15,17700.0,NSE,1100000000000004,28-04-2026 09:30 AM,Executed\nBAJAJ FINANCE LTD,BAJFINANCE,INE296A01024,BUY,8,58240.0,NSE,1100000000000008,15-06-2026 09:30 AM,Executed\nITC LTD,ITC,INE154A01025,SELL,30,14130.0,NSE,1100000000000001,20-07-2026 02:30 PM,Executed\nRELIANCE INDUSTRIES,RELIANCE,INE002A01018,BUY,10,28900.0,NSE,1100000000000009,02-08-2026 09:30 AM,Executed\nHDFC BANK LTD,HDFCBANK,INE040A01034,SELL,10,16980.0,NSE,1100000000000003,28-08-2026 02:30 PM,Executed\nINFOSYS LTD,INFY,INE009A01021,BUY,18,32760.0,NSE,1100000000000010,18-09-2026 09:30 AM,Executed\nICICI BANK LTD,ICICIBANK,INE090A01021,SELL,15,18720.0,NSE,1100000000000005,15-10-2026 02:30 PM,Executed",
+    "unrealised_csv": "Stock name,ISIN,Quantity,Avg Buy price,Buy value,Closing price,Closing value,Unrealised P&L,Unrealised P&L %\nASIAN PAINTS LTD,INE021A01026,12,2820.0,33840.0,2960.0,35520.0,1680.0,4.96%\nNESTLE INDIA LTD,INE239A01024,5,24200.0,121000.0,25100.0,125500.0,4500.0,3.72%\nBAJAJ FINANCE LTD,INE296A01024,8,7280.0,58240.0,7540.0,60320.0,2080.0,3.57%\nRELIANCE INDUSTRIES,INE002A01018,10,2890.0,28900.0,2834.0,28340.0,-560.0,-1.94%\nINFOSYS LTD,INE009A01021,18,1820.0,32760.0,1895.0,34110.0,1350.0,4.12%",
+    "charges_csv": "item,value\nExchange Transaction Charges,12.08\nSEBI Charges,0.37\nSTT,371.73\nStamp Duty,55.76\nIPFT Charges,0\nBrokerage,111.52\nCDSL DP Charges,68.25\nGroww DP Charges,37.17\nTotal GST,22.25\nTotal Charges,679.13",
+    "mf_holdings_csv": "Scheme name,ISIN,AMC,Plan,Category,Expense Ratio %,Direct Expense Ratio %,Units,Avg NAV,Current NAV,Invested Value,Current Value,Unrealised P&L,Unrealised P&L %\nUTI Nifty 50 Index Fund,INF789F01903,UTI Mutual Fund,Direct,Equity: Index,0.2,0.2,355.0692,154.8994,160.85,55000.0,57112.88,2112.88,3.84%\nParag Parikh Flexi Cap Fund,INF879O01027,PPFAS Mutual Fund,Direct,Equity: Flexi Cap,0.64,0.64,795.86,82.9292,87.41,66000.0,69566.12,3566.12,5.4%\nAxis Midcap Fund,INF846K01DH3,Axis Mutual Fund,Direct,Equity: Mid Cap,0.56,0.56,411.328,97.246,101.18,40000.0,41618.17,1618.17,4.05%\nICICI Prudential Equity & Debt Fund,INF109K01T32,ICICI Prudential Mutual Fund,Direct,Hybrid: Aggressive,0.95,0.95,95.1268,346.9054,358.22,33000.0,34076.32,1076.32,3.26%",
+    "mf_transactions_csv": "Scheme name,ISIN,Transaction Date,Transaction Type,Units,NAV,Amount\nUTI Nifty 50 Index Fund,INF789F01903,01-02-2026,SIP,33.4021,149.6912,5000\nParag Parikh Flexi Cap Fund,INF879O01027,01-02-2026,SIP,75.9034,79.0478,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,15-02-2026,SIP,8.9263,336.0871,3000\nAxis Midcap Fund,INF846K01DH3,01-03-2026,SIP,42.6037,93.8886,4000\nUTI Nifty 50 Index Fund,INF789F01903,03-03-2026,SIP,33.1681,150.7473,5000\nParag Parikh Flexi Cap Fund,INF879O01027,03-03-2026,SIP,75.1511,79.8391,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,17-03-2026,SIP,8.8684,338.2784,3000\nAxis Midcap Fund,INF846K01DH3,31-03-2026,SIP,42.263,94.6455,4000\nUTI Nifty 50 Index Fund,INF789F01903,02-04-2026,SIP,32.9374,151.8033,5000\nParag Parikh Flexi Cap Fund,INF879O01027,02-04-2026,SIP,74.4135,80.6305,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,16-04-2026,SIP,8.8114,340.4698,3000\nAxis Midcap Fund,INF846K01DH3,30-04-2026,SIP,41.9277,95.4024,4000\nUTI Nifty 50 Index Fund,INF789F01903,02-05-2026,SIP,32.7098,152.8593,5000\nParag Parikh Flexi Cap Fund,INF879O01027,02-05-2026,SIP,73.6902,81.4219,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,16-05-2026,SIP,8.755,342.6612,3000\nAxis Midcap Fund,INF846K01DH3,30-05-2026,SIP,41.5976,96.1593,4000\nUTI Nifty 50 Index Fund,INF789F01903,01-06-2026,SIP,32.4854,153.9154,5000\nParag Parikh Flexi Cap Fund,INF879O01027,01-06-2026,SIP,72.9809,82.2133,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,15-06-2026,SIP,8.6994,344.8526,3000\nAxis Midcap Fund,INF846K01DH3,29-06-2026,SIP,41.2728,96.9161,4000\nUTI Nifty 50 Index Fund,INF789F01903,01-07-2026,SIP,32.264,154.9714,5000\nParag Parikh Flexi Cap Fund,INF879O01027,01-07-2026,SIP,72.2851,83.0047,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,15-07-2026,SIP,8.6444,347.044,3000\nAxis Midcap Fund,INF846K01DH3,29-07-2026,SIP,40.953,97.673,4000\nUTI Nifty 50 Index Fund,INF789F01903,31-07-2026,SIP,32.0457,156.0274,5000\nParag Parikh Flexi Cap Fund,INF879O01027,31-07-2026,SIP,71.6025,83.796,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,14-08-2026,SIP,8.5902,349.2353,3000\nAxis Midcap Fund,INF846K01DH3,28-08-2026,SIP,40.6381,98.4299,4000\nUTI Nifty 50 Index Fund,INF789F01903,30-08-2026,SIP,31.8302,157.0835,5000\nParag Parikh Flexi Cap Fund,INF879O01027,30-08-2026,SIP,70.9326,84.5874,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,13-09-2026,SIP,8.5366,351.4267,3000\nAxis Midcap Fund,INF846K01DH3,27-09-2026,SIP,40.3279,99.1868,4000\nUTI Nifty 50 Index Fund,INF789F01903,29-09-2026,SIP,31.6177,158.1395,5000\nParag Parikh Flexi Cap Fund,INF879O01027,29-09-2026,SIP,70.2751,85.3788,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,13-10-2026,SIP,8.4837,353.6181,3000\nAxis Midcap Fund,INF846K01DH3,27-10-2026,SIP,40.0225,99.9437,4000\nUTI Nifty 50 Index Fund,INF789F01903,29-10-2026,SIP,31.4079,159.1955,5000\nParag Parikh Flexi Cap Fund,INF879O01027,29-10-2026,SIP,69.6296,86.1702,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,12-11-2026,SIP,8.4315,355.8095,3000\nAxis Midcap Fund,INF846K01DH3,26-11-2026,SIP,39.7217,100.7006,4000\nUTI Nifty 50 Index Fund,INF789F01903,28-11-2026,SIP,31.2009,160.2516,5000\nParag Parikh Flexi Cap Fund,INF879O01027,28-11-2026,SIP,68.996,86.9616,6000\nICICI Prudential Equity & Debt Fund,INF109K01T32,12-12-2026,SIP,8.3799,358.0009,3000"
+  }
+};
+
+// ============= NIFTY BENCHMARK =============
+// Historical Nifty 50 approx: ~12-13% long-term annualised.
+// Over the ~10-month persona windows (Feb–Dec 2026) the approximate period return is ~11%, annualised ~13%.
+// Hardcoded realistic value — labelled honestly as a historical approximation.
+const NIFTY_ANNUAL_PCT = 12.8;
+const FD_ANNUAL_PCT = 7.0;
+
+// ============= UTILITIES =============
+function parseDate(s){
+  if(!s) return new Date();
+  const parts = (''+s).trim().split(' ')[0].split('-');
+  return new Date(+parts[2], +parts[1]-1, +parts[0]);
+}
+function num(x){
+  if(x==null||x==='') return 0;
+  const n = parseFloat((''+x).replace(/[₹,%\s]/g,''));
+  return isNaN(n)?0:n;
+}
+function fmtR(n){
+  const sign = n<0?'-':'';
+  return sign + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN');
+}
+function fmtRSmart(n){
+  const abs = Math.abs(n);
+  if(abs>=10000000) return (n<0?'-':'') + '₹' + (abs/10000000).toFixed(2) + ' Cr';
+  if(abs>=100000)   return (n<0?'-':'') + '₹' + (abs/100000).toFixed(2)  + ' L';
+  return fmtR(n);
+}
+function fmtDate(d){
+  if(!d) return '';
+  const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d.getDate() + ' ' + m[d.getMonth()] + ' ' + d.getFullYear();
+}
+function sign(n){ return n>=0?'+':''; }
+function parseCsv(s){ return Papa.parse(s, {header:true, skipEmptyLines:true}).data; }
+function pct1(n){ return (n>=0?'+':'') + n.toFixed(1) + '%'; }
+
+// ============= XIRR =============
+function computeXIRR(cf){
+  if(cf.length < 2) return 0;
+  if(!cf.some(c=>c.amt<0) || !cf.some(c=>c.amt>0)) return 0;
+  function xnpv(rate){
+    const t0 = cf[0].t;
+    return cf.reduce((s,c)=> s + c.amt/Math.pow(1+rate, (c.t-t0)/(1000*60*60*24*365)), 0);
+  }
+  let lo=-0.9999, hi=100, mid=0;
+  const vLo = xnpv(lo), vHi = xnpv(hi);
+  if(vLo*vHi>0) return 0;
+  for(let i=0;i<200;i++){
+    mid=(lo+hi)/2;
+    const v = xnpv(mid);
+    if(Math.abs(v)<0.001) break;
+    if(v>0) lo=mid; else hi=mid;
+  }
+  return mid;
+}
+
+// ============= COMPUTE: STOCKS =============
+function computeStocks(files){
+  const trades = files.capital_gains
+    .filter(r=> r["Stock name"] && r["Buy date"] && r["Sell date"])
+    .map(r=>({
+      stock: r["Stock name"], buy: parseDate(r["Buy date"]), sell: parseDate(r["Sell date"]),
+      pnl: num(r["Realised P&L"]), buyValue: num(r["Buy value"]), sellValue: num(r["Sell value"]),
+      holdDays: (parseDate(r["Sell date"]) - parseDate(r["Buy date"])) / 86400000
+    }));
+  const wins = trades.filter(t=>t.pnl>0);
+  const losses = trades.filter(t=>t.pnl<0);
+  const realizedPnL = trades.reduce((s,t)=>s+t.pnl,0);
+  const avgHoldWin = wins.length ? wins.reduce((s,t)=>s+t.holdDays,0)/wins.length : 0;
+  const avgHoldLoss = losses.length ? losses.reduce((s,t)=>s+t.holdDays,0)/losses.length : 0;
+  const winnerBuyValue = wins.reduce((s,t)=>s+t.buyValue,0);
+  const loserBuyValue = losses.reduce((s,t)=>s+t.buyValue,0);
+  const winnerProfit = wins.reduce((s,t)=>s+t.pnl,0);
+  const loserLoss = losses.reduce((s,t)=>s+t.pnl,0);
+  const winnerROI = winnerBuyValue>0 ? winnerProfit/winnerBuyValue*100 : 0;
+  const loserROI = loserBuyValue>0 ? loserLoss/loserBuyValue*100 : 0;
+
+  const unreal = files.unrealised.filter(r=>r["Stock name"]);
+  const currentValue = unreal.reduce((s,r)=>s+num(r["Closing value"]),0);
+  const currentBuyValue = unreal.reduce((s,r)=>s+num(r["Buy value"]),0);
+  const unrealizedPnL = unreal.reduce((s,r)=>s+num(r["Unrealised P&L"]),0);
+
+  // Averaging-down detection (chronological per stock)
+  const stockBuys = {};
+  files.order_history
+    .filter(o=>o["Order status"]==="Executed" && o["Type"]==="BUY")
+    .forEach(o=>{
+      const name = o["Stock name"];
+      (stockBuys[name] = stockBuys[name] || []).push({
+        date: parseDate((o["Execution date and time"]||'').split(' ')[0]),
+        value: num(o.Value), qty: num(o.Quantity)
+      });
+    });
+  let avgDownCount = 0;
+  const avgDownStocks = new Set();
+  Object.entries(stockBuys).forEach(([name, buys])=>{
+    buys.sort((a,b)=>a.date-b.date);
+    if(buys.length < 2) return;
+    let runningQty=0, runningValue=0;
+    buys.forEach(b=>{
+      const prevAvg = runningQty>0 ? runningValue/runningQty : Infinity;
+      const thisAvg = b.value / b.qty;
+      if(thisAvg < prevAvg){ avgDownCount++; avgDownStocks.add(name); }
+      runningQty += b.qty; runningValue += b.value;
+    });
+  });
+
+  // Stock-only cash flow + XIRR (for stocks section)
+  const stockOrders = files.order_history
+    .filter(o=>o["Order status"]==="Executed")
+    .map(o=>({type:o["Type"], date:parseDate((o["Execution date and time"]||'').split(' ')[0]), value:num(o.Value)}))
+    .sort((a,b)=>a.date-b.date);
+  const totalDeployed = stockOrders.filter(o=>o.type==="BUY").reduce((s,o)=>s+o.value,0);
+  const totalReturned = stockOrders.filter(o=>o.type==="SELL").reduce((s,o)=>s+o.value,0);
+  const latestStockDate = stockOrders.length ? stockOrders[stockOrders.length-1].date : new Date();
+
+  const stockCf = stockOrders.map(o=>({t:o.date, amt: o.type==="BUY" ? -o.value : o.value}));
+  stockCf.push({t: latestStockDate, amt: currentValue});
+  const xirr = computeXIRR(stockCf);
+
+  return {
+    trades, wins, losses, realizedPnL, avgHoldWin, avgHoldLoss,
+    winnerBuyValue, loserBuyValue, winnerProfit, loserLoss, winnerROI, loserROI,
+    currentValue, currentBuyValue, unrealizedPnL,
+    totalDeployed, totalReturned, xirr,
+    avgDownCount, avgDownStockCount: avgDownStocks.size,
+    holdings: unreal,
+    stockOrders,
+    firstOrderDate: stockOrders.length ? stockOrders[0].date : null,
+    lastOrderDate: latestStockDate
+  };
+}
+
+// ============= COMPUTE: MUTUAL FUNDS =============
+function computeMFs(files){
+  const holdings = files.mf_holdings.filter(r=>r["Scheme name"]);
+  const transactions = files.mf_transactions
+    .filter(r=>r["Scheme name"])
+    .map(r=>({
+      scheme: r["Scheme name"], date: parseDate(r["Transaction Date"]),
+      type: r["Transaction Type"], units: num(r["Units"]),
+      nav: num(r["NAV"]), amount: num(r["Amount"])
+    }))
+    .sort((a,b)=>a.date-b.date);
+
+  const totalInvested = holdings.reduce((s,h)=>s+num(h["Invested Value"]),0);
+  const totalCurrent = holdings.reduce((s,h)=>s+num(h["Current Value"]),0);
+  const unrealizedPnL = totalCurrent - totalInvested;
+  const unrealizedPct = totalInvested>0 ? unrealizedPnL/totalInvested*100 : 0;
+
+  // MF XIRR
+  const latestTxDate = transactions.length ? transactions[transactions.length-1].date : new Date();
+  const cf = transactions.map(t=>({t:t.date, amt:-t.amount}));
+  cf.push({t: latestTxDate, amt: totalCurrent});
+  const xirr = computeXIRR(cf);
+
+  // Direct vs Regular drag
+  const regularHoldings = holdings.filter(h=>h["Plan"]==="Regular");
+  const directHoldings = holdings.filter(h=>h["Plan"]==="Direct");
+  let regularPlanDragAnnual = 0;
+  regularHoldings.forEach(h=>{
+    const erDiff = (num(h["Expense Ratio %"]) - num(h["Direct Expense Ratio %"])) / 100;
+    if(erDiff > 0.001){
+      regularPlanDragAnnual += num(h["Invested Value"]) * erDiff;
+    }
+  });
+  const regularPlanDrag10yr = regularPlanDragAnnual * 10 * 1.3;
+
+  // SIP discipline
+  const bySchemeTxs = {};
+  transactions.forEach(t=>{
+    (bySchemeTxs[t.scheme] = bySchemeTxs[t.scheme] || []).push(t);
+  });
+  const today = new Date(2026, 11, 15);
+  let pausedSchemes = [];
+  let activeSchemes = [];
+  Object.entries(bySchemeTxs).forEach(([scheme, txs])=>{
+    const sipTxs = txs.filter(t=>t.type==="SIP").sort((a,b)=>a.date-b.date);
+    if(sipTxs.length < 2){ activeSchemes.push(scheme); return; }
+    const lastTx = sipTxs[sipTxs.length-1].date;
+    const daysSinceLastSip = (today - lastTx) / 86400000;
+    if(daysSinceLastSip > 50){
+      pausedSchemes.push({scheme, lastSipDate: lastTx, daysPaused: Math.round(daysSinceLastSip)});
+    } else {
+      activeSchemes.push(scheme);
+    }
+  });
+
+  let currentYearERDrag = 0;
+  holdings.forEach(h=>{
+    currentYearERDrag += num(h["Invested Value"]) * num(h["Expense Ratio %"]) / 100 * 0.5;
+  });
+
+  return {
+    holdings, transactions,
+    totalInvested, totalCurrent, unrealizedPnL, unrealizedPct, xirr,
+    regularHoldings, directHoldings,
+    regularPlanDragAnnual, regularPlanDrag10yr,
+    pausedSchemes, activeSchemes,
+    currentYearERDrag,
+    schemeCount: holdings.length,
+    firstTxDate: transactions.length ? transactions[0].date : null,
+    lastTxDate: latestTxDate
+  };
+}
+
+// ============= COMPUTE: UNIFIED (TRUE combined XIRR) =============
+function computeUnified(stocks, mfs){
+  // Build ONE unified cashflow set across stocks + MFs
+  // Stock BUYs = negative, Stock SELLs = positive, MF SIPs/purchases = negative
+  // Terminal = current stock value + current MF value, dated at latest date in the dataset
+  const allCF = [];
+  stocks.stockOrders.forEach(o=>{
+    allCF.push({t: o.date, amt: o.type === "BUY" ? -o.value : o.value});
+  });
+  mfs.transactions.forEach(t=>{
+    allCF.push({t: t.date, amt: -t.amount});
+  });
+  // Terminal date = latest activity across both
+  const latestDate = allCF.length
+    ? new Date(Math.max(...allCF.map(c=>c.t.getTime())))
+    : new Date();
+  allCF.push({t: latestDate, amt: stocks.currentValue + mfs.totalCurrent});
+  allCF.sort((a,b)=>a.t-b.t);
+  const combinedXIRR = computeXIRR(allCF);
+
+  // Portfolio basics
+  const totalInvestedAtCost = stocks.currentBuyValue + mfs.totalInvested;
+  const totalCurrentValue = stocks.currentValue + mfs.totalCurrent;
+  const totalUnrealized = stocks.unrealizedPnL + mfs.unrealizedPnL;
+  const totalRealized = stocks.realizedPnL;
+  const netPnL = totalUnrealized + totalRealized;
+
+  // Date range (from first activity to last)
+  const firstDate = allCF[0].t;
+  const periodDays = Math.max(1, (latestDate - firstDate) / 86400000);
+
+  return {
+    combinedXIRR, totalInvestedAtCost, totalCurrentValue,
+    totalUnrealized, totalRealized, netPnL,
+    stocksShare: totalCurrentValue>0 ? stocks.currentValue/totalCurrentValue*100 : 0,
+    mfsShare: totalCurrentValue>0 ? mfs.totalCurrent/totalCurrentValue*100 : 0,
+    firstDate, lastDate: latestDate, periodDays
+  };
+}
+
+// ============= COMPUTE: HIDDEN COSTS =============
+function computeCosts(files, stocks, mfs){
+  const chargesRow = files.charges.find(r=>{
+    const l = (''+(r.item||'')).toLowerCase().trim();
+    return l === 'total charges' || l === 'total';
+  });
+  const stockTradingCharges = chargesRow ? num(chargesRow.value) : 0;
+  const mfERDrag = mfs.currentYearERDrag;
+  const regularPlanDrag = mfs.regularPlanDragAnnual;
+  const regularPlanDrag10yr = mfs.regularPlanDrag10yr;
+  const shortTermGains = stocks.trades
+    .filter(t=>t.holdDays < 365 && t.pnl > 0)
+    .reduce((s,t)=>s+t.pnl, 0);
+  const estimatedSTCG = shortTermGains * 0.20;
+  const harvestableLosses = stocks.holdings
+    .filter(h=>num(h["Unrealised P&L"]) < 0)
+    .reduce((s,h)=>s+Math.abs(num(h["Unrealised P&L"])),0);
+  const totalCurrentPeriodCost = stockTradingCharges + mfERDrag + estimatedSTCG;
+  const avoidableCost = regularPlanDrag + Math.min(harvestableLosses * 0.20, estimatedSTCG);
+  return {
+    stockTradingCharges, mfERDrag, regularPlanDrag, regularPlanDrag10yr,
+    estimatedSTCG, harvestableLosses,
+    totalCurrentPeriodCost, avoidableCost
+  };
+}
+
+// ============= RENDER: LANDING =============
+function renderLanding(){
+  const grid = document.getElementById('personaGrid');
+  const letters = {priya:'P', rohan:'R', ananya:'A'};
+  grid.innerHTML = Object.entries(PERSONAS).map(([key, p])=>`
+    <button class="persona-card" data-persona="${key}">
+      <div class="persona-letter">${letters[key]||''}</div>
+      <div class="persona-name">${p.name}</div>
+      <div class="persona-quote">"${p.concern}"</div>
+      <div class="persona-stats"><span class="signal">${p.snapshot}</span></div>
+      <div class="persona-cta">Read report</div>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.persona-card').forEach(btn=>{
+    btn.addEventListener('click', ()=> loadPersona(btn.dataset.persona));
+  });
+}
+
+// ============= REPORT ENTRY =============
+let R = null;
+function loadPersona(key){
+  const p = PERSONAS[key];
+  if(!p) return;
+  const files = {
+    capital_gains: parseCsv(p.capital_gains_csv),
+    order_history: parseCsv(p.order_history_csv),
+    unrealised: parseCsv(p.unrealised_csv),
+    charges: parseCsv(p.charges_csv),
+    mf_holdings: parseCsv(p.mf_holdings_csv),
+    mf_transactions: parseCsv(p.mf_transactions_csv),
+  };
+  const stocks = computeStocks(files);
+  const mfs = computeMFs(files);
+  const unified = computeUnified(stocks, mfs);
+  const costs = computeCosts(files, stocks, mfs);
+  R = {persona:p, files, stocks, mfs, unified, costs};
+
+  document.getElementById('landing').style.display='none';
+  document.getElementById('report').style.display='block';
+  window.scrollTo(0,0);
+  document.getElementById('headName').textContent = p.name;
+  document.getElementById('headConcern').textContent = `"${p.concern}"`;
+  document.getElementById('headMeta').innerHTML = `
+    <span><b>${fmtDate(unified.firstDate)}</b> → <b>${fmtDate(unified.lastDate)}</b></span>
+    <span>${Math.round(unified.periodDays)} days</span>
+    <span>${stocks.trades.length + stocks.holdings.length} stock lines · ${mfs.schemeCount} MF schemes</span>
+  `;
+  renderSections();
+  renderToc();
+  wireTips();
+}
+
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  document.getElementById('report').style.display='none';
+  document.getElementById('landing').style.display='flex';
+  window.scrollTo(0,0);
+});
+
+// ============= RENDER: SECTIONS =============
+function renderSections(){
+  document.getElementById('sections').innerHTML = [
+    renderSnapshot(),
+    renderStocks(),
+    renderMFs(),
+    renderBehavior(),
+    renderCosts(),
+  ].join('');
+  renderBehaviorChart();
+}
+
+function section(id, num, eyebrow, title, lede, body){
+  return `<section class="section" id="${id}">
+    <div class="sec-head">
+      <div class="sec-eyebrow"><span class="num">${num}</span> ${eyebrow}</div>
+      <h3 class="sec-title">${title}</h3>
+      ${lede ? `<p class="sec-lede">${lede}</p>` : ''}
+    </div>
+    ${body}
+  </section>`;
+}
+function stat(numText, label, detail, tint){
+  const isLoss = /^-/.test(numText) && /\d/.test(numText);
+  const isGain = /^\+/.test(numText);
+  const cls = isGain ? 'gain' : (isLoss ? 'loss' : '');
+  return `<div class="stat ${tint||''}">
+    <div class="stat-num ${cls}">${numText}</div>
+    <div class="stat-lbl">${label}</div>
+    ${detail ? `<div class="stat-detail">${detail}</div>` : ''}
+  </div>`;
+}
+function tipInline(id, label, body){
+  return `<button class="tip" data-tip="${id}"><span class="tip-dot">i</span><span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase">${label}</span></button>
+          <div class="tip-text" id="tip-${id}">${body}</div>`;
+}
+
+function renderSnapshot(){
+  const u = R.unified;
+  const retClass = u.combinedXIRR > 0 ? 'gain' : (u.combinedXIRR < 0 ? 'loss' : '');
+  const pnlClass = u.netPnL >= 0 ? 'gain' : 'loss';
+
+  const youPct = u.combinedXIRR * 100;
+  const beatsNifty = youPct > NIFTY_ANNUAL_PCT;
+  const beatsFD = youPct > FD_ANNUAL_PCT;
+  const vsNifty = (youPct - NIFTY_ANNUAL_PCT);
+
+  const benchmarkLine = beatsNifty
+    ? `<div class="callout gain"><b>You've beaten the Nifty 50 by about ${Math.abs(vsNifty).toFixed(1)} percentage points</b> annualised over this period. Worth checking whether this holds up over longer windows — short periods can be lucky.</div>`
+    : (youPct > 0
+        ? `<div class="callout warn"><b>You're trailing the Nifty 50 by about ${Math.abs(vsNifty).toFixed(1)} percentage points</b> annualised. Most active retail investors do. It's the honest comparison.</div>`
+        : `<div class="callout loss"><b>You're in negative territory while the Nifty 50 returned about ${NIFTY_ANNUAL_PCT.toFixed(1)}%</b> annualised over the same period. That gap — ${Math.abs(vsNifty).toFixed(1)} points — is the cost of active decisions.</div>`);
+
+  return section('snapshot', 'I', 'The bottom line', `Your real return`,
+    `Across everything you've put money into — stocks and mutual funds together, every buy and every sell.`,
+    `<div class="huge ${retClass}">${sign(youPct)}${youPct.toFixed(1)}<span class="pct">%</span></div>
+     <div class="huge-cap">annualised across your portfolio — that's <b class="${pnlClass}" style="color:${u.netPnL>=0?'var(--gain)':'var(--loss)'}">${sign(u.netPnL)}${fmtRSmart(u.netPnL)}</b> in ${u.netPnL>=0?'profit':'loss'} (realized + on paper)</div>
+     ${tipInline('xirr', 'What is XIRR?',
+       `<b>XIRR</b> (Extended Internal Rate of Return) is the annualised rate your money earned, accounting for when each rupee went in and out. A simple "green minus red" doesn't tell you if ₹10,000 was made in a week or a year. XIRR does. We compute it over your actual cashflow dates — stock BUYs and MF SIPs as money going in, stock SELLs as money coming back, and today's market value as the terminal return.`)}
+
+     <div class="sub-lbl">The honest comparison</div>
+     <div class="bench">
+       <div class="bench-cell you">
+         <div class="bench-num ${retClass}">${sign(youPct)}${youPct.toFixed(1)}%</div>
+         <div class="bench-lbl">You</div>
+         <div class="bench-sub">this portfolio, annualised</div>
+       </div>
+       <div class="bench-cell">
+         <div class="bench-num">${NIFTY_ANNUAL_PCT.toFixed(1)}%</div>
+         <div class="bench-lbl">Nifty 50 index</div>
+         <div class="bench-sub">if you'd bought the market, same period</div>
+       </div>
+       <div class="bench-cell">
+         <div class="bench-num">${FD_ANNUAL_PCT.toFixed(1)}%</div>
+         <div class="bench-lbl">Fixed deposit</div>
+         <div class="bench-sub">risk-free bank rate</div>
+       </div>
+     </div>
+     ${benchmarkLine}
+
+     <div class="sub-lbl">Portfolio split</div>
+     <div class="grid-3">
+       ${stat(fmtRSmart(u.totalInvestedAtCost), 'Invested at cost', 'stocks + MFs combined', 'paper-tint')}
+       ${stat(fmtRSmart(u.totalCurrentValue), 'Current value', "at today's prices", 'paper-tint')}
+       ${stat(sign(u.netPnL) + fmtRSmart(u.netPnL), 'Net P&L', 'realized + unrealized', u.netPnL>=0?'gain-tint':'loss-tint')}
+     </div>
+     <div class="grid-2">
+       ${stat(Math.round(u.stocksShare)+'%', 'Stocks', fmtRSmart(R.stocks.currentValue)+' at market', 'paper-tint')}
+       ${stat(Math.round(u.mfsShare)+'%', 'Mutual funds', fmtRSmart(R.mfs.totalCurrent)+' at NAV', 'paper-tint')}
+     </div>`);
+}
+
+function renderStocks(){
+  const s = R.stocks;
+  const lede = s.realizedPnL >= 0 ?
+    `You've banked some profit by selling, but a chunk of money is still at risk in current holdings. Here's the breakdown.` :
+    `You're running at a loss on realized trades. Here's where it's coming from.`;
+  return section('stocks', 'II', 'Stocks', `Your stock trades`, lede,
+    `<div class="grid-3">
+       ${stat(sign(s.realizedPnL)+fmtRSmart(s.realizedPnL), 'Banked (realized)', 'from closed trades', s.realizedPnL>=0?'gain-tint':'loss-tint')}
+       ${stat(sign(s.unrealizedPnL)+fmtRSmart(s.unrealizedPnL), 'On paper (unrealized)', 'current holdings', s.unrealizedPnL>=0?'gain-tint':'loss-tint')}
+       ${stat(sign(s.xirr*100)+(s.xirr*100).toFixed(1)+'%', 'Stocks XIRR', 'annualised', s.xirr>=0?'gain-tint':'loss-tint')}
+     </div>
+
+     <div class="sub-lbl">ROI on closed trades</div>
+     <div class="grid-2">
+       ${s.wins.length > 0 ?
+         stat(sign(s.winnerROI)+s.winnerROI.toFixed(1)+'%', 'Winners sold', `${s.wins.length} trades · put in ${fmtRSmart(s.winnerBuyValue)} · made ${sign(s.winnerProfit)}${fmtRSmart(s.winnerProfit)}`, 'gain-tint') :
+         stat('—', 'Winners sold', 'No winning trades sold yet', 'paper-tint')}
+       ${s.losses.length > 0 ?
+         stat(s.loserROI.toFixed(1)+'%', 'Losers sold', `${s.losses.length} trades · put in ${fmtRSmart(s.loserBuyValue)} · lost ${fmtRSmart(s.loserLoss)}`, 'loss-tint') :
+         stat('—', 'Losers sold', "You haven't sold any losers yet", 'paper-tint')}
+     </div>
+
+     ${s.avgDownStockCount > 0 ?
+       `<div class="callout warn"><b>Averaging-down detected:</b> ${s.avgDownCount} buys across ${s.avgDownStockCount} stock${s.avgDownStockCount>1?'s':''} were made at a lower price than the previous average cost. That's doubling down on positions already moving against you — a pattern worth being deliberate about.</div>` :
+       ''}`);
+}
+
+function renderMFs(){
+  const m = R.mfs;
+
+  const tableRows = m.holdings.map(h=>{
+    const plan = h["Plan"];
+    const pnl = num(h["Unrealised P&L"]);
+    const pct = num(h["Unrealised P&L %"]);
+    return `<tr>
+      <td><div class="scheme-name">${h["Scheme name"]}</div><div class="scheme-cat">${h["Category"]}</div></td>
+      <td><span class="plan-tag ${plan==='Regular'?'plan-reg':'plan-dir'}">${plan}</span></td>
+      <td class="num er-col">${num(h["Expense Ratio %"]).toFixed(2)}%</td>
+      <td class="num">${fmtRSmart(num(h["Invested Value"]))}</td>
+      <td class="num">${fmtRSmart(num(h["Current Value"]))}</td>
+      <td class="num ${pnl>=0?'gain':'loss'}">${sign(pnl)}${fmtRSmart(pnl)}<br><span style="font-size:11.5px">(${sign(pct)}${pct.toFixed(1)}%)</span></td>
+    </tr>`;
+  }).join('');
+
+  let directRegularCallout = '';
+  if(m.regularHoldings.length > 0){
+    directRegularCallout = `<div class="callout loss"><b>Direct vs Regular finding — about ${fmtRSmart(m.regularPlanDragAnnual)} per year you can save:</b> ${m.regularHoldings.length} of your ${m.holdings.length} funds are on <b>Regular plans</b>. Regular plans pay a commission to the distributor (your advisor or the app). The exact same scheme on a Direct plan has a lower expense ratio — typically 0.5–1% less per year. On your current invested amount that works out to about <b>${fmtRSmart(m.regularPlanDragAnnual)} per year</b>. Over 10 years with compounding, that's roughly <b>${fmtRSmart(m.regularPlanDrag10yr)}</b> you'd keep. Most apps let you switch to Direct of the same scheme in a few clicks.</div>`;
+  } else {
+    const directSavings = m.directHoldings.reduce((s,h)=>s+num(h["Invested Value"])*0.008,0);
+    directRegularCallout = `<div class="callout gain"><b>All Direct plans ✓</b> You're on Direct plans for every fund. That's saving you roughly ${fmtRSmart(directSavings)} per year versus holding the same schemes on Regular plans — and it compounds. Good call.</div>`;
+  }
+
+  let sipCallout = '';
+  if(m.pausedSchemes.length > 0){
+    const schemeNames = m.pausedSchemes.map(p=>p.scheme.split(' ').slice(0,3).join(' ')).join(' and ');
+    sipCallout = `<div class="callout warn"><b>SIP pause detected:</b> Your SIPs on ${schemeNames} haven't run in ${m.pausedSchemes[0].daysPaused}+ days. Pausing SIPs during market dips is the single most common mistake in Indian retail — it's precisely when units are cheapest and you'd buy the most of them. Worth asking: was this a deliberate rebalance, or a flinch?</div>`;
+  } else if(m.activeSchemes.length > 0){
+    sipCallout = `<div class="callout gain"><b>SIP discipline intact:</b> All ${m.activeSchemes.length} of your SIPs are running on schedule. You haven't paused during market noise — that's the single biggest thing that separates compounders from everyone else.</div>`;
+  }
+
+  return section('mfs', 'III', 'Mutual funds', `Your fund portfolio`,
+    `What you're holding, what it's actually earning, and what it's costing you in fees you may not have noticed.`,
+    `<div class="grid-3">
+       ${stat(fmtRSmart(m.totalInvested), 'Invested', `across ${m.schemeCount} fund${m.schemeCount>1?'s':''}`, 'paper-tint')}
+       ${stat(fmtRSmart(m.totalCurrent), 'Current value', "at today's NAV", 'paper-tint')}
+       ${stat(sign(m.xirr*100)+(m.xirr*100).toFixed(1)+'%', 'MF XIRR', `${sign(m.unrealizedPnL)}${fmtRSmart(m.unrealizedPnL)} on paper`, m.xirr>=0?'gain-tint':'loss-tint')}
+     </div>
+
+     <div class="sub-lbl">Per-fund breakdown</div>
+     <div class="table-wrap">
+       <table class="table">
+         <thead><tr><th>Scheme</th><th>Plan</th><th class="num er-col">ER</th><th class="num">Invested</th><th class="num">Current</th><th class="num">P&L</th></tr></thead>
+         <tbody>${tableRows}</tbody>
+       </table>
+     </div>
+
+     ${tipInline('direct', 'Direct vs Regular, explained',
+       `Every mutual fund scheme has two "plans" of exactly the same underlying holdings: <b>Direct</b> and <b>Regular</b>.<br><br>• <b>Regular plan</b> pays a trail commission (0.5–1% per year) to whoever distributed the fund — a bank, an advisor, or sometimes the broker app itself.<br>• <b>Direct plan</b> has no such commission — same scheme, same manager, lower expense ratio.<br><br>Over 10 years on a ₹1 lakh investment, the gap compounds to roughly ₹15,000–₹25,000 — money you simply keep by choosing Direct.`)}
+
+     ${directRegularCallout}
+     ${sipCallout}`);
+}
+
+function renderBehavior(){
+  const s = R.stocks;
+  const m = R.mfs;
+  let findings = '';
+  if(s.losses.length === 0 && s.wins.length > 0){
+    const heldReds = s.holdings.filter(h=>num(h["Unrealised P&L"])<0).length;
+    findings += `<div class="callout loss"><b>Disposition effect, textbook case:</b> You've sold all ${s.wins.length} winners you've closed and <b>zero</b> losers. You're still holding ${heldReds} red position${heldReds>1?'s':''}. Winners sold on average after ${Math.round(s.avgHoldWin)} days — losers continue to sit in your portfolio. Exactly the pattern Shefrin and Statman described in 1985: sell winners to lock in the good feeling, hold losers hoping they recover.</div>`;
+  } else if(s.wins.length > 0 && s.losses.length > 0 && s.avgHoldLoss > s.avgHoldWin){
+    const diff = Math.round(s.avgHoldLoss - s.avgHoldWin);
+    findings += `<div class="callout warn"><b>Disposition effect:</b> When you do sell, you hold losing trades <b>${diff} days longer</b> than winning ones on average. Winners sold in ~${Math.round(s.avgHoldWin)} days, losers in ~${Math.round(s.avgHoldLoss)} days.</div>`;
+  } else if(s.wins.length > 0 && s.losses.length > 0 && s.avgHoldWin >= s.avgHoldLoss){
+    findings += `<div class="callout gain"><b>Clean selling pattern:</b> You're actually holding winners longer than losers (${Math.round(s.avgHoldWin)} vs ${Math.round(s.avgHoldLoss)} days). That's the opposite of the common disposition-effect bias. Rare and good.</div>`;
+  }
+  if(s.avgDownStockCount > 0){
+    findings += `<div class="callout loss"><b>Conviction compounding — or hope dressed as strategy:</b> ${s.avgDownCount} buys across ${s.avgDownStockCount} stock${s.avgDownStockCount>1?'s':''} were "averaging down" — adding to positions already moving against you. Sometimes this reflects real conviction. Often it's just difficulty accepting a bad call.</div>`;
+  }
+  if(m.pausedSchemes.length > 0){
+    findings += `<div class="callout loss"><b>SIP pausing — the inverse mistake:</b> You paused ${m.pausedSchemes.length} SIP${m.pausedSchemes.length>1?'s':''}. The irony: SIPs are designed to buy more units when NAV drops. Pausing during a dip means you skip exactly the cheap purchases the strategy was built to make.</div>`;
+  }
+
+  return section('behavior', 'IV', 'Patterns', `How you actually behave`,
+    `The patterns most retail investors never see about themselves. Named, measured, honest.`,
+    `<div class="chart-wrap"><canvas id="behaviorChart" height="160"></canvas></div>
+     ${tipInline('disposition', 'The disposition effect',
+       `A tendency named by Hersh Shefrin and Meir Statman in a 1985 paper: investors sell their winners quickly (to lock in the good feeling) and hold onto losers (because selling means admitting a mistake). It's one of the most-studied behavioral biases in finance — and one of the hardest to notice in your own trading without someone showing you the numbers side by side.`)}
+     ${findings}`);
+}
+
+function renderBehaviorChart(){
+  const s = R.stocks;
+  const ctx = document.getElementById('behaviorChart');
+  if(!ctx) return;
+  // Also compute currently-held reds / greens average hold
+  const today = new Date(2026,11,15);
+  let heldGreenDays = [], heldRedDays = [];
+  s.holdings.forEach(h=>{
+    const name = h["Stock name"];
+    const buys = R.files.order_history
+      .filter(o=>o["Stock name"]===name && o["Order status"]==="Executed" && o["Type"]==="BUY")
+      .map(o=>parseDate((o["Execution date and time"]||'').split(' ')[0]))
+      .sort((a,b)=>a-b);
+    if(!buys.length) return;
+    const earliest = buys[0];
+    const days = (today - earliest) / 86400000;
+    if(num(h["Unrealised P&L"]) >= 0) heldGreenDays.push(days); else heldRedDays.push(days);
+  });
+  const avgHeldGreen = heldGreenDays.length ? heldGreenDays.reduce((a,b)=>a+b,0)/heldGreenDays.length : 0;
+  const avgHeldRed = heldRedDays.length ? heldRedDays.reduce((a,b)=>a+b,0)/heldRedDays.length : 0;
+
+  const buckets = [
+    {label:'Winners sold',       value:s.avgHoldWin,  count:s.wins.length,    color:'#0D5E33'},
+    {label:'Winners still held', value:avgHeldGreen,  count:heldGreenDays.length, color:'#4A8A68'},
+    {label:'Losers still held',  value:avgHeldRed,    count:heldRedDays.length,   color:'#94221C'},
+    {label:'Losers sold',        value:s.avgHoldLoss, count:s.losses.length,  color:'#C65443'},
+  ].filter(b=>b.count>0);
+
+  new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: buckets.map(b=>b.label),
+      datasets:[{
+        data: buckets.map(b=>+b.value.toFixed(1)),
+        backgroundColor: buckets.map(b=>b.color),
+        borderRadius: 2, barThickness: 24
+      }]
+    },
+    options:{
+      indexAxis:'y', responsive:true,
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#141412',
+          titleFont:{family:'IBM Plex Mono',size:11},
+          bodyFont:{family:'IBM Plex Sans',size:12},
+          callbacks:{label:c=>`${c.raw.toFixed(1)} days · ${buckets[c.dataIndex].count} stock${buckets[c.dataIndex].count>1?'s':''}`}
+        }
+      },
+      scales:{
+        x:{ticks:{color:'#6B6862',font:{size:10,family:'IBM Plex Mono'},callback:v=>v+'d'},grid:{color:'#E6E1D6',drawTicks:false}},
+        y:{ticks:{color:'#141412',font:{size:12,family:'IBM Plex Sans',weight:'500'}},grid:{display:false}}
+      }
+    }
+  });
+}
+
+function renderCosts(){
+  const c = R.costs;
+  const m = R.mfs;
+  let avoidableLine = '';
+  if(c.avoidableCost > 100){
+    const parts = [];
+    if(m.regularPlanDragAnnual > 0){
+      parts.push(`switching ${m.regularHoldings.length} Regular plan${m.regularHoldings.length>1?'s':''} to Direct recovers ${fmtRSmart(m.regularPlanDragAnnual)}/year`);
+    }
+    if(c.harvestableLosses > 0){
+      parts.push(`tax-loss harvesting your ${fmtRSmart(c.harvestableLosses)} in unrealized losses before 31 March could save another ~${fmtRSmart(Math.min(c.harvestableLosses,c.estimatedSTCG)*0.20)} in tax`);
+    }
+    if(parts.length){
+      avoidableLine = `<div class="callout loss"><b>Avoidable, roughly ${fmtRSmart(c.avoidableCost)} of it:</b> ${parts.join(', and ')}. Neither needs you to change what you invest in — only how.</div>`;
+    }
+  }
+
+  return section('costs', 'V', 'Hidden costs', `What it's actually costing you`,
+    `Nobody shows you this in one number because brokers and AMCs earn from it. Here's the honest total.`,
+    `<div class="huge amber">${fmtRSmart(c.totalCurrentPeriodCost)}</div>
+     <div class="huge-cap">paid or owed this year in charges, fees, and tax across your portfolio</div>
+
+     <div class="sub-lbl">Breakdown</div>
+     <div class="grid-2">
+       ${stat(fmtRSmart(c.stockTradingCharges), 'Stock trading costs', 'brokerage · STT · stamp · DP · GST', 'amber-tint')}
+       ${stat(fmtRSmart(c.mfERDrag), 'MF expense ratios', 'this year, across all funds', 'amber-tint')}
+     </div>
+     <div class="grid-2">
+       ${stat(fmtRSmart(c.estimatedSTCG), 'Estimated STCG tax', '20% on short-term realized profit', 'amber-tint')}
+       ${stat(fmtRSmart(c.regularPlanDragAnnual), 'Regular plan drag', m.regularHoldings.length>0?`${m.regularHoldings.length} fund${m.regularHoldings.length>1?'s':''} on Regular`:'All on Direct ✓', m.regularHoldings.length>0?'loss-tint':'gain-tint')}
+     </div>
+     ${avoidableLine}`);
+}
+
+// ============= TOC =============
+function renderToc(){
+  const items = [
+    {id:'snapshot', label:'Bottom line'},
+    {id:'stocks', label:'Stocks'},
+    {id:'mfs', label:'Mutual funds'},
+    {id:'behavior', label:'Patterns'},
+    {id:'costs', label:'Hidden costs'},
+  ];
+  document.getElementById('toc').innerHTML = items.map(i=>`<a href="#${i.id}" data-t="${i.id}">${i.label}</a>`).join('');
+  document.querySelectorAll('.toc a').forEach(a=>{
+    a.addEventListener('click', e=>{
+      e.preventDefault();
+      const t = document.getElementById(a.dataset.t);
+      if(t) window.scrollTo({top: t.getBoundingClientRect().top + window.pageYOffset - 60, behavior:'smooth'});
+    });
+  });
+  window.addEventListener('scroll', ()=>{
+    let cur = '';
+    items.forEach(i=>{
+      const el = document.getElementById(i.id);
+      if(el && el.getBoundingClientRect().top < 100) cur = i.id;
+    });
+    document.querySelectorAll('.toc a').forEach(a=>a.classList.toggle('active', a.dataset.t === cur));
+  });
+}
+
+// ============= TIPS =============
+function wireTips(){
+  document.querySelectorAll('.tip').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const target = document.getElementById('tip-' + btn.dataset.tip);
+      if(target) target.classList.toggle('open');
+    });
+  });
+}
+
+// ============= BOOT =============
+renderLanding();
+
+})();
+</script>
+</body>
+</html>

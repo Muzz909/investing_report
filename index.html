@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio honesty report — Muzaina Tauqeer</title>
+<meta name="description" content="A reporting tool for Indian retail investors — shows returns, hidden costs, and behavioral patterns in rupees. Built by Muzaina Tauqeer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:#F3F1EC;
+    --paper-2:#EBE8E0;
+    --ink:#141412;
+    --ink-soft:#3A3833;
+    --muted:#6B6862;
+    --faint:#9B968C;
+    --rule:#D5D0C5;
+    --rule-soft:#E6E1D6;
+    --gain:#0D5E33;
+    --loss:#94221C;
+    --amber:#B8730E;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans',-apple-system,sans-serif;line-height:1.55}
+
+  .wrap{max-width:860px;margin:0 auto;padding:48px 32px 100px}
+
+  .brand{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px;padding-bottom:20px;border-bottom:1px solid var(--rule)}
+  .brand-mark{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+  .brand-mark b{color:var(--ink);font-weight:500}
+  .brand-links{display:flex;gap:28px}
+  .brand-links a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);text-decoration:none;text-transform:uppercase}
+  .brand-links a:hover{color:var(--ink)}
+
+  .hero{margin-bottom:72px}
+  .hero .label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:18px}
+  .hero h1{font-weight:600;font-size:clamp(44px,6.5vw,76px);line-height:1;margin:0 0 24px;letter-spacing:-.025em;color:var(--ink);max-width:16ch}
+  .hero h1 .emph{font-weight:700;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:10px}
+  .hero .lede{font-size:18px;line-height:1.55;color:var(--ink-soft);margin:0 0 28px;max-width:52ch}
+  .hero .meta{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);line-height:1.8}
+  .hero .meta b{color:var(--ink);font-weight:500}
+
+  .cta-row{display:flex;gap:1px;background:var(--rule);margin:40px 0 0;border:1px solid var(--rule)}
+  .cta{flex:1;background:var(--paper);padding:22px 24px;text-decoration:none;color:var(--ink);transition:background .15s;display:block}
+  .cta:hover{background:var(--paper-2)}
+  .cta.primary{background:var(--ink);color:var(--paper)}
+  .cta.primary:hover{background:#2A2825}
+  .cta-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+  .cta-title{font-size:18px;font-weight:600;letter-spacing:-.01em}
+  .cta-arrow{float:right;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:500}
+
+  .section{margin-top:88px}
+  .sec-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--rule)}
+  .sec-title{font-size:28px;font-weight:600;letter-spacing:-.015em;margin:0 0 18px;color:var(--ink)}
+  .sec-body{font-size:15.5px;line-height:1.7;color:var(--ink-soft);max-width:60ch}
+  .sec-body p{margin:0 0 16px}
+  .sec-body b{color:var(--ink);font-weight:600}
+  .sec-body em{color:var(--ink);font-style:italic;font-weight:500}
+  .sec-body a{color:var(--ink);border-bottom:1px solid var(--rule)}
+  .sec-body a:hover{border-bottom-color:var(--ink)}
+
+  .findings{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin:28px 0;border:1px solid var(--rule)}
+  @media(max-width:640px){.findings{grid-template-columns:1fr}}
+  .finding{background:var(--paper);padding:22px 22px}
+  .finding-num{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+  .finding-title{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-bottom:8px;color:var(--ink)}
+  .finding-body{font-size:13.5px;line-height:1.6;color:var(--ink-soft)}
+
+  .persona-strip{margin-top:32px;background:var(--paper-2);padding:28px 26px;border-left:3px solid var(--ink)}
+  .persona-strip-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px}
+  .persona-strip-body{font-size:15px;color:var(--ink-soft);line-height:1.6}
+  .persona-strip-body b{color:var(--ink)}
+
+  .footer{margin-top:120px;padding-top:28px;border-top:1px solid var(--rule);display:flex;justify-content:space-between;align-items:flex-start;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap;gap:16px}
+  .footer a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+
+  @media(max-width:640px){
+    .wrap{padding:32px 20px 60px}
+    .brand{margin-bottom:40px}
+    .cta-row{flex-direction:column}
+    .hero h1{font-size:40px}
+    .section{margin-top:60px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <div class="brand-mark"><b>Muzaina Tauqeer</b> · Project</div>
+    <div class="brand-links">
+      <a href="https://github.com/Muzz909" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://muzz909.github.io" target="_blank" rel="noopener">Home</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="label">A portfolio reporting tool</div>
+    <h1>How's your money <span class="emph">actually</span> doing?</h1>
+    <p class="lede">A reporting tool for Indian retail investors — reads stock and mutual fund data together, and tells you what the numbers mean. Not what you'd like them to mean.</p>
+    <div class="meta">
+      Built with <b>vanilla HTML/CSS/JS</b> · Chart.js · PapaParse<br>
+      Demo data is simulated. Three personas represent distinct investor patterns.
+    </div>
+
+    <div class="cta-row">
+      <a href="report.html" class="cta primary">
+        <div class="cta-label">Try the demo</div>
+        <div class="cta-title">Open the report <span class="cta-arrow">→</span></div>
+      </a>
+      <a href="https://github.com/Muzz909" target="_blank" rel="noopener" class="cta">
+        <div class="cta-label">Source</div>
+        <div class="cta-title">GitHub <span class="cta-arrow">↗</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-label">The problem</div>
+    <h2 class="sec-title">Most retail investors can't honestly answer "how's your investing going?"</h2>
+    <div class="sec-body">
+      <p>Individual trades show up as little green ticks. The overall portfolio still looks red. Returns are displayed without context — no benchmark, no honest view of the fees you're paying, no sign of the behavioral patterns silently shaping your results.</p>
+      <p>Apps are designed to make you <em>feel good</em> about activity, not to give you the honest view. I wanted a tool that did the opposite.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-label">What it does</div>
+    <h2 class="sec-title">Five specific things, no filler</h2>
+    <div class="findings">
+      <div class="finding">
+        <div class="finding-num">01</div>
+        <div class="finding-title">Unified portfolio XIRR</div>
+        <div class="finding-body">One true annualised return across stocks and mutual funds — computed from actual cashflow dates, not averaged shortcuts. Compared to Nifty 50 and FD rates.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">02</div>
+        <div class="finding-title">Direct vs Regular detection</div>
+        <div class="finding-body">Flags mutual fund schemes on Regular plans, quantifies the annual rupee drag versus Direct plans, and shows the 10-year compounded impact.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">03</div>
+        <div class="finding-title">Behavioral pattern surfacing</div>
+        <div class="finding-body">Disposition effect, averaging-down tendency, and SIP pause detection — named and measured from the actual trade data.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">04</div>
+        <div class="finding-title">Hidden cost audit</div>
+        <div class="finding-body">Trading charges, MF expense ratios, estimated STCG tax, and avoidable costs — totalled in one honest number with the avoidable portion isolated.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">05</div>
+        <div class="finding-title">Per-fund breakdown</div>
+        <div class="finding-body">Expense ratio, plan type, invested value, current value, and P&L for every mutual fund held — in one scannable table.</div>
+      </div>
+      <div class="finding">
+        <div class="finding-num">06</div>
+        <div class="finding-title">Honest when you're doing well</div>
+        <div class="finding-body">Three sample personas — two show problems, one shows disciplined investing. The tool catches the good too, not just the bad.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-label">How the demo works</div>
+    <h2 class="sec-title">Three personas, one tool</h2>
+    <div class="sec-body">
+      <p>The demo uses three simulated investor portfolios, each telling a different story. Click any persona on the report page to see the tool read their data and generate the findings.</p>
+    </div>
+
+    <div class="persona-strip">
+      <div class="persona-strip-label">Persona P · Priya Sharma</div>
+      <div class="persona-strip-body"><b>The overtrader.</b> Sells every winner quickly, holds every loser. All three mutual funds on Regular plans — ~₹1,100 per year in avoidable fees she didn't know about.</div>
+    </div>
+
+    <div class="persona-strip">
+      <div class="persona-strip-label">Persona R · Rohan Mehta</div>
+      <div class="persona-strip-body"><b>The conviction holder.</b> Concentrated in two stocks he keeps averaging down on. Picked the right mutual funds — Direct plans — but paused his SIPs when the market dipped.</div>
+    </div>
+
+    <div class="persona-strip">
+      <div class="persona-strip-label">Persona A · Ananya Iyer</div>
+      <div class="persona-strip-body"><b>The disciplined compounder.</b> Few trades, held long. All SIPs on Direct plans, none paused. The only persona running at a profit — and the tool correctly says "you're doing fine."</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-label">Built by</div>
+    <h2 class="sec-title">Muzaina Tauqeer</h2>
+    <div class="sec-body">
+      <p>Started as a tool for me. I'm a Groww user and couldn't honestly answer the question my friends kept asking. Rebuilt into a sample showcase to demonstrate product thinking around honesty-first wealth reporting.</p>
+      <p>Interested in product roles in fintech and AI. Reach me via <a href="https://github.com/Muzz909" target="_blank" rel="noopener">GitHub</a>.</p>
+    </div>
+  </section>
+
+  <div class="cta-row">
+    <a href="report.html" class="cta primary">
+      <div class="cta-label">Ready?</div>
+      <div class="cta-title">Open the report <span class="cta-arrow">→</span></div>
+    </a>
+  </div>
+
+  <footer class="footer">
+    <div>© 2026 Muzaina Tauqeer · Demo data simulated</div>
+    <div><a href="https://github.com/Muzz909" target="_blank" rel="noopener">Source on GitHub</a></div>
+  </footer>
+
+</div>
+</body>
+</html>
